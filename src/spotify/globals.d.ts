@@ -1,0 +1,70 @@
+/**
+ * Minimal type declarations for the parts of the global `Spicetify` object
+ * that Deep Cut uses.
+ *
+ * We deliberately do NOT copy Spicetify's full `globals.d.ts`:
+ *  - it is LGPL-licensed, while this project is MIT;
+ *  - declaring only what we use makes every dependency on Spotify internals
+ *    explicit. Each entry below was checked against the Spicetify docs
+ *    (spicetify.app/docs) and the spicetify/cli source (v2.46.7 / v3 rc).
+ *
+ * Only files in src/spotify/ may touch `Spicetify` (enforced by ESLint).
+ */
+import type * as ReactNS from "react";
+
+declare global {
+  namespace Spicetify {
+    /** Spotify's own React instance. */
+    const React: typeof ReactNS;
+    /**
+     * Spotify's own ReactDOM. Spicetify finds it by looking for `createPortal`,
+     * so `render` / `createRoot` availability depends on Spotify's React version.
+     */
+    const ReactDOM: {
+      createPortal: (children: ReactNS.ReactNode, container: Element) => ReactNS.ReactPortal;
+      render?: (element: ReactNS.ReactElement, container: Element) => void;
+      unmountComponentAtNode?: (container: Element) => boolean;
+      createRoot?: (container: Element) => {
+        render: (element: ReactNS.ReactElement) => void;
+        unmount: () => void;
+      };
+    };
+
+    /** Buttons in the top bar, next to the back/forward arrows. */
+    namespace Topbar {
+      class Button {
+        constructor(
+          label: string,
+          icon: string,
+          onClick: (self: Button) => void,
+          disabled?: boolean,
+          isRight?: boolean,
+        );
+        label: string;
+        icon: string;
+        disabled: boolean;
+        element: HTMLElement;
+      }
+    }
+
+    /** Thin wrapper around localStorage, provided by Spicetify. */
+    namespace LocalStorage {
+      function get(key: string): string | null;
+      function set(key: string, value: string): void;
+      function remove(key: string): void;
+    }
+
+    namespace Locale {
+      /** e.g. "fr", "en", "pt-BR". Optional-chained at call sites: not always present. */
+      function getLocale(): string;
+    }
+
+    /** Toast notification at the bottom of the window. */
+    function showNotification(message: string, isError?: boolean, msTimeout?: number): void;
+
+    /** Spotify's internal platform APIs. Typed per use in src/spotify/ wrappers. */
+    const Platform: unknown;
+  }
+}
+
+export {};

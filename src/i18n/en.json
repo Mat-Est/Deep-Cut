@@ -1,0 +1,9 @@
+{
+  "orb.tooltip": "Deep Cut",
+  "drawer.title": "Deep Cut",
+  "drawer.close": "Close",
+  "drawer.hello": "Hi there! 👋",
+  "drawer.subtitle": "Your music-discovery assistant is coming soon, right here.",
+  "drawer.privacy": "Your listening data is only sent to the AI you chose, at the moment you ask a question.",
+  "quota.remaining": "{remaining} / {limit} requests left today"
+}
