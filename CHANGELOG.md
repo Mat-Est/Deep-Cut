@@ -6,6 +6,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-11-27
+
+### Added
+
+- **🎨 Customize the orb**: icon (orb, 8-bit cat, 8-bit note, 8-bit heart, vinyl), color
+  (Spotify theme, presets or any color) and animation (still, always animated, or **reacts to
+  music**: moves only while something plays — pixel art bounces in two steps, the vinyl
+  spins). Live preview, applied instantly, saved locally, "back to the original orb" button.
+- Pixel-art icons are drawn as 16×16 grids converted to SVG (`pixelsToSvg`, tested).
+
 ## [0.7.0] - 2026-11-27
 
 ### Added — M1, data layer

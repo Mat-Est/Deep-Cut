@@ -12,12 +12,14 @@
 import React from "react";
 import { setLanguage, t, toLanguage } from "./i18n";
 import { startJournal } from "./journal";
+import { appearanceStore, loadAppearance } from "./settings/appearance";
+import { onPlayerChange, getPlayerSnapshot } from "./spotify/nowPlaying";
+import { iconSvg } from "./ui/orbIcons";
 import { addTopbarButton, storage } from "./spotify/spicetify";
 import { readDrawerInsets } from "./spotify/layout";
 import { createReactRoot } from "./spotify/react";
 import { App } from "./ui/App";
 import { drawer } from "./ui/drawerState";
-import orbIcon from "./ui/orb.svg";
 import styles from "./ui/styles.css";
 
 const ROOT_ID = "deep-cut-root";
@@ -51,8 +53,27 @@ function main(): void {
   document.body.append(container);
   createReactRoot(container).render(<App store={drawer} />);
 
-  const orb = addTopbarButton(t("orb.tooltip"), orbIcon, drawer.toggle);
+  appearanceStore.set(loadAppearance(storage));
+  const orb = addTopbarButton(t("orb.tooltip"), iconSvg(appearanceStore.get().icon), drawer.toggle);
   orb.element.classList.add("dc-orb");
+
+  // Personalization (🎨 panel): icon, color, animation — applied live.
+  const applyAppearance = () => {
+    const look = appearanceStore.get();
+    orb.setIcon(iconSvg(look.icon));
+    if (look.color) orb.element.style.setProperty("--dc-orb-color", look.color);
+    else orb.element.style.removeProperty("--dc-orb-color");
+    orb.element.classList.toggle("dc-orb--pulse", look.animation === "pulse");
+    orb.element.classList.toggle("dc-orb--music", look.animation === "music");
+  };
+  applyAppearance();
+  appearanceStore.subscribe(applyAppearance);
+
+  // "Reacts to music" mode: animate only while something is playing.
+  const followPlayback = () =>
+    orb.element.classList.toggle("dc-orb--playing", getPlayerSnapshot().playing);
+  onPlayerChange(followPlayback);
+  followPlayback();
 
   // Keep the drawer between the top bar and the player bar, so its close
   // button never sits on top of the window's own buttons.

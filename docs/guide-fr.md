@@ -1,4 +1,4 @@
-# Guide utilisateur de Deep Cut (v0.7)
+# Guide utilisateur de Deep Cut (v0.8)
 
 Deep Cut ajoute un assistant IA de découverte musicale dans l'application Spotify pour
 ordinateur. Ce guide explique comment l'installer, le connecter gratuitement et s'en servir,
@@ -178,6 +178,18 @@ le nombre d'artistes connus. Le journal commence vide et s'enrichit à mesure qu
 
 - **Créer une playlist** : pour l'instant, utilise « Tout ajouter à la file ». _Prévu : M4._
 - **Garder la conversation** après un redémarrage de Spotify.
+
+### Personnaliser l'orbe 🎨
+
+Le bouton **🎨** en haut du panneau ouvre la personnalisation, avec un aperçu en direct :
+
+- **Icône** : l'orbe d'origine, un **chat 8-bit**, une note 8-bit, un cœur 8-bit ou un vinyle ;
+- **Couleur** : celle de ton thème Spotify, une couleur toute prête ou n'importe laquelle
+  (le dernier carré ouvre un sélecteur) ;
+- **Animation** : **réagit à la musique** (bouge seulement quand ça joue : le chat danse, le
+  vinyle tourne), **toujours animée** ou **fixe**.
+
+Tout s'applique tout de suite et reste enregistré. **Revenir à l'orbe d'origine** annule tout.
 
 ## 6. C'est vraiment gratuit ?
 

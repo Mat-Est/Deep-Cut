@@ -102,5 +102,21 @@
   "stats.known": "{count} artists you already know (library + plays): Deep Cut won't suggest them as \"discoveries\".",
   "stats.privacy": "This data stays on your computer. Only a summary is sent to the AI when you ask a question.",
   "stats.clear": "Clear my journal",
-  "stats.clearConfirm": "Confirm clearing?"
+  "stats.clearConfirm": "Confirm clearing?",
+  "look.open": "Customize",
+  "look.title": "🎨 Customize the orb",
+  "look.icon": "Icon",
+  "look.icon.orb": "Orb",
+  "look.icon.cat": "8-bit cat",
+  "look.icon.note": "8-bit note",
+  "look.icon.heart": "8-bit heart",
+  "look.icon.vinyl": "Vinyl",
+  "look.color": "Color",
+  "look.color.theme": "Spotify theme color",
+  "look.color.custom": "Pick a color",
+  "look.animation": "Animation",
+  "look.anim.music": "Reacts to music (moves only while playing)",
+  "look.anim.pulse": "Always animated",
+  "look.anim.none": "Still",
+  "look.reset": "Back to the original orb"
 }

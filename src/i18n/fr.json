@@ -102,5 +102,21 @@
   "stats.known": "{count} artistes déjà connus (bibliothèque + écoutes) : Deep Cut évitera de te les proposer en « découverte ».",
   "stats.privacy": "Ces données restent sur ton ordinateur. Seul un résumé est envoyé à l'IA quand tu poses une question.",
   "stats.clear": "Effacer mon journal",
-  "stats.clearConfirm": "Confirmer l'effacement ?"
+  "stats.clearConfirm": "Confirmer l'effacement ?",
+  "look.open": "Personnaliser",
+  "look.title": "🎨 Personnaliser l'orbe",
+  "look.icon": "Icône",
+  "look.icon.orb": "Orbe",
+  "look.icon.cat": "Chat 8-bit",
+  "look.icon.note": "Note 8-bit",
+  "look.icon.heart": "Cœur 8-bit",
+  "look.icon.vinyl": "Vinyle",
+  "look.color": "Couleur",
+  "look.color.theme": "Couleur du thème Spotify",
+  "look.color.custom": "Choisir une couleur",
+  "look.animation": "Animation",
+  "look.anim.music": "Réagit à la musique (bouge seulement quand ça joue)",
+  "look.anim.pulse": "Toujours animée",
+  "look.anim.none": "Fixe",
+  "look.reset": "Revenir à l'orbe d'origine"
 }

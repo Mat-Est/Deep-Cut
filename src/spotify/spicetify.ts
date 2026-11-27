@@ -42,11 +42,15 @@ export function addTopbarButton(
   label: string,
   iconSvg: string,
   onClick: () => void,
-): { setLabel: (label: string) => void; element: HTMLElement } {
+): { setLabel: (label: string) => void; setIcon: (svg: string) => void; element: HTMLElement } {
   const button = new Spicetify.Topbar.Button(label, iconSvg, () => onClick());
   return {
     setLabel: (next) => {
       button.label = next;
+    },
+    // Spicetify's setter puts raw SVG markup in the button (topbar.js).
+    setIcon: (svg) => {
+      button.icon = svg;
     },
     element: button.element,
   };

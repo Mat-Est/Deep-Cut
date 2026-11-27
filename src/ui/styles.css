@@ -465,31 +465,133 @@
   margin-bottom: 6px;
 }
 
-/* The orb in the top bar: a slow, subtle pulse of the sparkle. */
-.dc-orb .dc-orb-spark {
-  transform-origin: 8px 8px;
-  animation: dc-orb-pulse 3s ease-in-out infinite;
+/*
+ * The orb in the top bar. Its look comes from the 🎨 panel:
+ *  --dc-orb-color         chosen color (unset = Spotify's own icon color);
+ *  .dc-orb--pulse         always animated;
+ *  .dc-orb--music         animated only with .dc-orb--playing (music playing).
+ * Pixel-art icons bounce in 2 steps (8-bit feel), the vinyl spins.
+ */
+.dc-orb button,
+.dc-look-preview {
+  color: var(--dc-orb-color, inherit);
 }
 
 .dc-orb--active button {
-  color: var(--spice-button, var(--essential-bright-accent, #1ed760));
+  color: var(--dc-orb-color, var(--spice-button, var(--essential-bright-accent, #1ed760)));
 }
 
-@keyframes dc-orb-pulse {
-  0%,
-  100% {
-    transform: scale(1);
-    opacity: 0.85;
+.dc-orb-figure {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.dc-orb--pulse .dc-orb-figure,
+.dc-orb--music.dc-orb--playing .dc-orb-figure {
+  animation: dc-orb-bounce 0.8s steps(2, jump-none) infinite alternate;
+}
+
+.dc-orb--pulse .dc-orb-figure--spin,
+.dc-orb--music.dc-orb--playing .dc-orb-figure--spin {
+  animation: dc-orb-spin 2.4s linear infinite;
+}
+
+.dc-orb--pulse .dc-orb-figure {
+  animation-duration: 1.6s;
+}
+
+@keyframes dc-orb-bounce {
+  from {
+    transform: translateY(0.5px) scale(1);
   }
-  50% {
-    transform: scale(1.15);
-    opacity: 1;
+  to {
+    transform: translateY(-1px) scale(1.08);
   }
+}
+
+@keyframes dc-orb-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Customize panel */
+.dc-look-preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 72px;
+  margin: 4px auto 8px;
+  border-radius: 50%;
+  background: var(--dc-surface);
+}
+
+.dc-look-preview svg {
+  width: 40px;
+  height: 40px;
+}
+
+.dc-look-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.dc-look-choice {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+  min-width: 64px;
+  padding: 8px;
+  border: 1px solid var(--dc-border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--dc-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.dc-look-choice--active {
+  border-color: var(--dc-accent);
+}
+
+.dc-look-choice svg {
+  width: 24px;
+  height: 24px;
+}
+
+.dc-swatch {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.dc-swatch--active {
+  border-color: var(--dc-text);
+}
+
+.dc-swatch--theme {
+  background: conic-gradient(var(--dc-accent) 0 50%, var(--dc-text) 0);
+}
+
+.dc-color-input {
+  width: 36px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .dc-orb .dc-orb-spark {
-    animation: none;
+  .dc-orb .dc-orb-figure,
+  .dc-look-preview .dc-orb-figure {
+    animation: none !important;
   }
   .dc-drawer,
   .dc-drawer--open {
