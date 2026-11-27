@@ -21,12 +21,14 @@ describe("connection storage", () => {
   it("round-trips a connection and clears it", () => {
     const storage = memoryStorage();
     expect(loadConnection(storage)).toBeNull();
-    saveConnection(storage, { provider: "anthropic", model: "claude-opus-5-5", apiKey: "k" });
-    expect(loadConnection(storage)).toEqual({
-      provider: "anthropic",
-      model: "claude-opus-5-5",
+    const connection = {
+      provider: "gemini" as const,
+      model: "gemini-2.5-flash",
+      modelLabel: "Gemini 2.5 Flash",
       apiKey: "k",
-    });
+    };
+    saveConnection(storage, connection);
+    expect(loadConnection(storage)).toEqual(connection);
     clearConnection(storage);
     expect(loadConnection(storage)).toBeNull();
     expect(storage.data.size).toBe(0);
@@ -40,10 +42,24 @@ describe("connection storage", () => {
     expect(loadConnection(storage)).toBeNull();
   });
 
-  it("falls back to the default model", () => {
+  it("reads connections saved by v0.2.0 (Claude, no label)", () => {
+    const storage = memoryStorage();
+    storage.set(
+      "deep-cut:connection",
+      JSON.stringify({ provider: "anthropic", model: "claude-opus-5-5", apiKey: "k" }),
+    );
+    expect(loadConnection(storage)).toMatchObject({
+      provider: "anthropic",
+      modelLabel: "claude-opus-5-5",
+    });
+  });
+
+  it("falls back to the default Claude model, but requires a Gemini model", () => {
     const storage = memoryStorage();
     storage.set("deep-cut:connection", JSON.stringify({ provider: "anthropic", apiKey: "k" }));
     expect(loadConnection(storage)?.model).toBe("claude-opus-5-5");
+    storage.set("deep-cut:connection", JSON.stringify({ provider: "gemini", apiKey: "k" }));
+    expect(loadConnection(storage)).toBeNull();
   });
 
   it("masks keys", () => {

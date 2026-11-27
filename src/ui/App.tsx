@@ -5,16 +5,11 @@
 import React, { useEffect, useState } from "react";
 import { type Connection, clearConnection, loadConnection, maskKey } from "../auth/connection";
 import { t } from "../i18n";
-import { CLAUDE_MODELS } from "../providers/models";
 import { storage } from "../spotify/spicetify";
 import { Chat } from "./Chat";
 import { ConnectPanel } from "./ConnectPanel";
 import { Drawer } from "./Drawer";
 import type { DrawerStore } from "./drawerState";
-
-function modelLabel(id: string): string {
-  return CLAUDE_MODELS.find((m) => m.id === id)?.label ?? id;
-}
 
 export function App({ store }: { store: DrawerStore }) {
   const [connection, setConnection] = useState<Connection | null>(() => loadConnection(storage));
@@ -41,8 +36,7 @@ export function App({ store }: { store: DrawerStore }) {
   const footer = connection && (
     <div className="dc-settings">
       <p className="dc-muted dc-small">
-        {t("settings.connectedTo", { model: modelLabel(connection.model) })} ·{" "}
-        {maskKey(connection.apiKey)}
+        {t("settings.connectedTo", { model: connection.modelLabel })} · {maskKey(connection.apiKey)}
       </p>
       <div className="dc-row">
         <button

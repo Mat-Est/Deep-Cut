@@ -7,7 +7,7 @@ import { ask } from "../agent/chat";
 import { getSystemPrompt } from "../agent/systemPrompt";
 import type { Connection } from "../auth/connection";
 import { getLanguage, t } from "../i18n";
-import { AnthropicProvider } from "../providers/anthropic";
+import { createProvider } from "../providers";
 import { type ChatMessage, ProviderError } from "../providers/types";
 import { describeError } from "./errors";
 import { FormattedText } from "./FormattedText";
@@ -23,10 +23,7 @@ const SUGGESTIONS = ["chat.suggestion1", "chat.suggestion2", "chat.suggestion3"]
  * resets all state and aborts any running request through the cleanup below.
  */
 export function Chat({ connection }: { connection: Connection }) {
-  const provider = useMemo(
-    () => new AnthropicProvider({ apiKey: connection.apiKey, model: connection.model }),
-    [connection.apiKey, connection.model],
-  );
+  const provider = useMemo(() => createProvider(connection), [connection]);
 
   const [messages, setMessages] = useState<DisplayedMessage[]>([]);
   const [draft, setDraft] = useState("");

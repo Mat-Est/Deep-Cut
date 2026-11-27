@@ -237,6 +237,16 @@
   margin-top: 6px;
 }
 
+.dc-advanced {
+  margin-bottom: 12px;
+}
+
+.dc-advanced summary {
+  margin-bottom: 8px;
+  color: var(--dc-subtext);
+  cursor: pointer;
+}
+
 /* Chat */
 .dc-chat {
   display: flex;
