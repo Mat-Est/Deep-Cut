@@ -29,6 +29,7 @@ export function Chat({ connection }: { connection: Connection }) {
   const [draft, setDraft] = useState("");
   const [streaming, setStreaming] = useState<string | null>(null); // null = idle
   const [error, setError] = useState<string | null>(null);
+  const [status, setStatus] = useState<string | null>(null); // "retrying…", "switching…"
   const abortRef = useRef<AbortController | null>(null);
   const endRef = useRef<HTMLDivElement | null>(null);
 
@@ -51,6 +52,7 @@ export function Chat({ connection }: { connection: Connection }) {
     setMessages((prev) => [...prev, { role: "user", text }]);
     setDraft("");
     setError(null);
+    setStatus(null);
     setStreaming("");
 
     const controller = new AbortController();
@@ -65,6 +67,12 @@ export function Chat({ connection }: { connection: Connection }) {
           partial += delta;
           setStreaming(partial);
         },
+        onStatus: (event) =>
+          setStatus(
+            event.type === "retrying"
+              ? t("chat.status.retrying", { model: event.model })
+              : t("chat.status.switching", { from: event.from, to: event.to }),
+          ),
       });
       const notes = [
         reply.fallbackModel ? t("chat.fallback", { model: reply.fallbackModel }) : "",
@@ -87,6 +95,7 @@ export function Chat({ connection }: { connection: Connection }) {
     } finally {
       if (abortRef.current === controller) abortRef.current = null;
       setStreaming(null);
+      setStatus(null);
     }
   };
 
@@ -121,11 +130,7 @@ export function Chat({ connection }: { connection: Connection }) {
 
         {busy && (
           <div className="dc-msg dc-msg--assistant">
-            {streaming ? (
-              <FormattedText text={streaming} />
-            ) : (
-              <p className="dc-muted dc-pulse">{t("chat.thinking")}</p>
-            )}
+            {streaming ? <FormattedText text={streaming} /> : <Waiting status={status} />}
           </div>
         )}
 
@@ -162,6 +167,24 @@ export function Chat({ connection }: { connection: Connection }) {
           </button>
         )}
       </form>
+    </div>
+  );
+}
+
+/** "Deep Cut is thinking… 12 s", with the current step and a hint when slow. */
+function Waiting({ status }: { status: string | null }) {
+  const [seconds, setSeconds] = useState(0);
+  useEffect(() => {
+    const timer = window.setInterval(() => setSeconds((n) => n + 1), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+  return (
+    <div>
+      <p className="dc-muted dc-pulse">
+        {t("chat.thinking")} <span className="dc-small">{t("chat.elapsed", { seconds })}</span>
+      </p>
+      {status && <p className="dc-muted dc-small">{status}</p>}
+      {seconds >= 20 && <p className="dc-muted dc-small">{t("chat.slow")}</p>}
     </div>
   );
 }

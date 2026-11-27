@@ -148,3 +148,51 @@ describe("pickFallbackModels", () => {
     ]);
   });
 });
+
+describe("Gemini timeouts", () => {
+  it("gives up on a silent model and switches to another one", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string, init?: RequestInit) => {
+        if (url.includes("/models?")) return modelList();
+        if (url.includes("gemini-3.0-flash:")) {
+          // Never answers: only our timeout (via the abort signal) ends it.
+          return new Promise<Response>((_, reject) =>
+            init?.signal?.addEventListener("abort", () =>
+              reject(new DOMException("aborted", "AbortError")),
+            ),
+          );
+        }
+        return sse("Hello from lite");
+      }),
+    );
+    const statuses: unknown[] = [];
+    const provider = new GeminiProvider("key", "gemini-3.0-flash", noWait, "Gemini 3 Flash", {
+      idle: 20,
+      total: 1000,
+    });
+    const result = await provider.chat({
+      system: "S",
+      messages: [{ role: "user", text: "hi" }],
+      onStatus: (s) => statuses.push(s),
+    });
+    expect(result.text).toBe("Hello from lite");
+    expect(statuses[0]).toEqual({
+      type: "switching",
+      from: "Gemini 3 Flash",
+      to: "GEMINI-3.0-FLASH-LITE",
+    });
+  });
+
+  it("processes a last event that has no trailing blank line", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => {
+        const event = { candidates: [{ content: { parts: [{ text: "end" }] } }] };
+        return new Response(`data: ${JSON.stringify(event)}`, { status: 200 });
+      }),
+    );
+    const result = await ask(new GeminiProvider("key", "gemini-3.0-flash", noWait));
+    expect(result.text).toBe("end");
+  });
+});

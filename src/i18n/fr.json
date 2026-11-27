@@ -57,5 +57,10 @@
   "connect.advanced": "⚙️ Options avancées : j'ai déjà une clé API Claude (payante)",
   "chat.fallback": "Réponse de {model} : ton modèle habituel était surchargé ou à sa limite.",
   "settings.model": "Modèle :",
-  "settings.modelHint": "Les modèles « Pro » ont en général des limites gratuites plus basses que « Flash »."
+  "settings.modelHint": "Les modèles « Pro » ont en général des limites gratuites plus basses que « Flash ».",
+  "error.timeout": "L'IA n'a pas répondu à temps, même après avoir essayé d'autres modèles. Réessaie dans une minute ou choisis un autre modèle en bas du panneau.",
+  "chat.elapsed": "{seconds} s",
+  "chat.slow": "Ça prend plus de temps que d'habitude… Tu peux appuyer sur Stop.",
+  "chat.status.retrying": "{model} est saturé, nouvel essai…",
+  "chat.status.switching": "{from} ne répond pas, j'essaie {to}…"
 }

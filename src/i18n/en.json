@@ -57,5 +57,10 @@
   "connect.advanced": "⚙️ Advanced: I already have a (paid) Claude API key",
   "chat.fallback": "Answered by {model}: your usual model was overloaded or at its limit.",
   "settings.model": "Model:",
-  "settings.modelHint": "\"Pro\" models usually have lower free limits than \"Flash\"."
+  "settings.modelHint": "\"Pro\" models usually have lower free limits than \"Flash\".",
+  "error.timeout": "The AI didn't answer in time, even after trying other models. Try again in a minute or pick another model at the bottom of the panel.",
+  "chat.elapsed": "{seconds} s",
+  "chat.slow": "This is taking longer than usual… You can press Stop.",
+  "chat.status.retrying": "{model} is saturated, trying again…",
+  "chat.status.switching": "{from} isn't answering, trying {to}…"
 }

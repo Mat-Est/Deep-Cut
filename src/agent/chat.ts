@@ -3,7 +3,7 @@
  * The full agent loop with tools (stats, search, playlists) comes in M3;
  * it will live here and keep the same shape for the UI.
  */
-import type { ChatMessage, LLMProvider } from "../providers/types";
+import type { ChatMessage, LLMProvider, ProviderStatus } from "../providers/types";
 
 /** Keep requests small: only the most recent turns are sent. */
 export const MAX_HISTORY_MESSAGES = 20;
@@ -11,6 +11,7 @@ export const MAX_HISTORY_MESSAGES = 20;
 export interface SendOptions {
   system: string;
   onText?: (delta: string) => void;
+  onStatus?: (status: ProviderStatus) => void;
   signal?: AbortSignal;
 }
 
@@ -22,7 +23,7 @@ export async function ask(
   provider: LLMProvider,
   history: readonly ChatMessage[],
   question: string,
-  { system, onText, signal }: SendOptions,
+  { system, onText, onStatus, signal }: SendOptions,
 ): Promise<ChatMessage & { truncated: boolean; fallbackModel?: string }> {
   const messages = [...history, { role: "user" as const, text: question }].slice(
     -MAX_HISTORY_MESSAGES,
@@ -34,6 +35,7 @@ export async function ask(
     system,
     messages,
     ...(onText ? { onText } : {}),
+    ...(onStatus ? { onStatus } : {}),
     ...(signal ? { signal } : {}),
   });
   return {

@@ -6,6 +6,22 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-11-27
+
+### Fixed
+
+- Deep Cut could stay on "thinking…" forever when Google kept the connection open without
+  answering. Requests now time out (30 s without any data, 2 min in total) and Deep Cut switches
+  to another Flash model; Claude requests time out after 2 min.
+- The last streamed chunk was ignored when it didn't end with a blank line.
+
+### Added
+
+- While waiting: elapsed seconds, the current step ("retrying", "trying another model") and a
+  hint to press Stop after 20 s.
+- Diagnostic traces in the DevTools console (`[Deep Cut] ...`: model, timings, sizes; never keys
+  or message contents).
+
 ## [0.4.0] - 2026-11-27
 
 ### Added

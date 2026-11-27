@@ -18,6 +18,8 @@ export function describeError(error: unknown): string {
       return t("error.overloaded");
     case "network":
       return t("error.network");
+    case "timeout":
+      return t("error.timeout");
     case "refusal":
       return t("error.refusal");
     case "not_found":

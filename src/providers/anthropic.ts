@@ -25,7 +25,12 @@ export class AnthropicProvider implements LLMProvider {
   private readonly model: string;
 
   constructor({ apiKey, model }: AnthropicProviderOptions) {
-    this.client = new Anthropic({ apiKey, dangerouslyAllowBrowser: true, maxRetries: 2 });
+    this.client = new Anthropic({
+      apiKey,
+      dangerouslyAllowBrowser: true,
+      maxRetries: 2,
+      timeout: 120_000, // ms: never leave the user waiting forever
+    });
     this.model = model;
   }
 
@@ -82,6 +87,7 @@ export class AnthropicProvider implements LLMProvider {
 export function toProviderError(error: unknown): ProviderError {
   if (error instanceof ProviderError) return error;
   if (error instanceof Anthropic.APIUserAbortError) return new ProviderError("aborted", "");
+  if (error instanceof Anthropic.APIConnectionTimeoutError) return new ProviderError("timeout", "");
   if (error instanceof Anthropic.APIConnectionError) {
     return new ProviderError("network", error.message);
   }

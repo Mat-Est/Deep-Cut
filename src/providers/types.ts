@@ -11,11 +11,17 @@ export interface ChatMessage {
   text: string;
 }
 
+/** Progress events shown to the user while waiting ("retrying", "switching model"). */
+export type ProviderStatus =
+  { type: "retrying"; model: string } | { type: "switching"; from: string; to: string };
+
 export interface ChatRequest {
   system: string;
   messages: ChatMessage[];
   /** Called with each new piece of text as it streams in. */
   onText?: (delta: string) => void;
+  /** Called when the provider retries or switches model (labels, not ids). */
+  onStatus?: (status: ProviderStatus) => void;
   signal?: AbortSignal;
 }
 
@@ -47,6 +53,7 @@ export type ProviderErrorCode =
   | "rate_limit" // too many requests
   | "overloaded" // provider busy (5xx)
   | "network" // offline, blocked, CORS...
+  | "timeout" // no answer in time
   | "refusal" // the model declined to answer
   | "not_found" // unknown model
   | "aborted" // user pressed Stop

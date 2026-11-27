@@ -11,7 +11,16 @@
  * A key from Google AI Studio works without a credit card, within the free
  * tier's daily limits.
  */
+import { trace } from "./log";
 import { type ChatRequest, type ChatResult, type LLMProvider, ProviderError } from "./types";
+
+/**
+ * Give up on a model if Google sends nothing for this long (no headers, no
+ * chunk), or if the whole answer takes longer than the total limit. Without
+ * these, a stalled connection would leave "Deep Cut is thinking..." forever.
+ */
+export const IDLE_TIMEOUT_MS = 30_000;
+export const TOTAL_TIMEOUT_MS = 120_000;
 
 const BASE_URL = "https://generativelanguage.googleapis.com/v1beta";
 
@@ -162,9 +171,10 @@ const defaultSleep: Sleep = (ms, signal) =>
 
 /** Google's servers are busy: worth retrying the same model. */
 const isOverloaded = (e: unknown) => e instanceof ProviderError && e.code === "overloaded";
-/** Worth trying another model (its own capacity and its own free quota). */
+/** Worth trying another model (its own capacity, its own free quota). */
 const tryAnotherModel = (e: unknown) =>
-  e instanceof ProviderError && (e.code === "overloaded" || e.code === "rate_limit");
+  e instanceof ProviderError &&
+  (e.code === "overloaded" || e.code === "rate_limit" || e.code === "timeout");
 
 export class GeminiProvider implements LLMProvider {
   readonly id = "gemini";
@@ -174,6 +184,9 @@ export class GeminiProvider implements LLMProvider {
     private readonly apiKey: string,
     private readonly model: string,
     private readonly sleep: Sleep = defaultSleep,
+    /** Human-readable name of `model`, for status messages. */
+    private readonly modelLabel: string = model,
+    private readonly timeouts = { idle: IDLE_TIMEOUT_MS, total: TOTAL_TIMEOUT_MS },
   ) {}
 
   async verify(signal?: AbortSignal): Promise<void> {
@@ -200,7 +213,11 @@ export class GeminiProvider implements LLMProvider {
       lastError = error;
     }
 
+    let previous = this.modelLabel;
     for (const fallback of await this.fallbacks()) {
+      trace(`switching from ${previous} to ${fallback.label}`);
+      request.onStatus?.({ type: "switching", from: previous, to: fallback.label });
+      previous = fallback.label;
       try {
         const result = await this.askWithRetries(fallback.id, request, progress);
         return { ...result, fallbackModel: fallback.label };
@@ -229,6 +246,11 @@ export class GeminiProvider implements LLMProvider {
       } catch (error) {
         const delay = RETRY_DELAYS_MS[attempt];
         if (!isOverloaded(error) || progress.streamed || delay === undefined) throw error;
+        trace(`${model} overloaded, retry ${attempt + 1} in ~${delay} ms`);
+        request.onStatus?.({
+          type: "retrying",
+          model: model === this.model ? this.modelLabel : model,
+        });
         await this.sleep(delay, request.signal);
       }
     }
@@ -249,53 +271,92 @@ export class GeminiProvider implements LLMProvider {
       generationConfig: { maxOutputTokens: 8192 },
     };
 
-    const response = await request(
-      `${BASE_URL}/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`,
-      this.apiKey,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
-        ...(signal ? { signal } : {}),
-      },
-    );
-    if (!response.body) throw new ProviderError("network", "empty response");
+    // Our own controller: aborted by the user's Stop OR by a timeout.
+    const controller = new AbortController();
+    let timedOut: "idle" | "total" | null = null;
+    const onUserAbort = () => controller.abort();
+    if (signal?.aborted) controller.abort();
+    signal?.addEventListener("abort", onUserAbort, { once: true });
+    const expire = (kind: "idle" | "total") => () => {
+      timedOut = kind;
+      controller.abort();
+    };
+    const totalTimer = setTimeout(expire("total"), this.timeouts.total);
+    let idleTimer = setTimeout(expire("idle"), this.timeouts.idle);
+    const stillAlive = () => {
+      clearTimeout(idleTimer);
+      idleTimer = setTimeout(expire("idle"), this.timeouts.idle);
+    };
 
-    const reader = response.body.getReader();
-    const decoder = new TextDecoder();
-    let buffer = "";
+    const started = Date.now();
+    let firstChunkAt: number | null = null;
     let text = "";
     let finishReason: string | undefined;
     let servedBy = model;
+    trace(`asking ${model}`);
+
+    const handle = (data: string) => {
+      const chunk = JSON.parse(data) as StreamChunk;
+      if (chunk.error) throw toGeminiError(chunk.error.code ?? 500, chunk);
+      if (chunk.promptFeedback?.blockReason) throw new ProviderError("refusal", "");
+      if (chunk.modelVersion) servedBy = chunk.modelVersion;
+      const candidate = chunk.candidates?.[0];
+      for (const part of candidate?.content?.parts ?? []) {
+        // Skip the model's internal "thoughts" if any are returned.
+        if (part.text && !part.thought) {
+          text += part.text;
+          progress.streamed = true;
+          onText?.(part.text);
+        }
+      }
+      if (candidate?.finishReason) finishReason = candidate.finishReason;
+    };
 
     try {
+      const response = await request(
+        `${BASE_URL}/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`,
+        this.apiKey,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+          signal: controller.signal,
+        },
+      );
+      if (!response.body) throw new ProviderError("network", "empty response");
+      stillAlive();
+
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
       for (;;) {
         const { done, value } = await reader.read();
         if (done) break;
+        stillAlive();
+        firstChunkAt ??= Date.now();
         buffer += decoder.decode(value, { stream: true });
         const { events, rest } = parseSse(buffer);
         buffer = rest;
-        for (const data of events) {
-          const chunk = JSON.parse(data) as StreamChunk;
-          if (chunk.error) throw toGeminiError(chunk.error.code ?? 500, chunk);
-          if (chunk.promptFeedback?.blockReason) throw new ProviderError("refusal", "");
-          if (chunk.modelVersion) servedBy = chunk.modelVersion;
-          const candidate = chunk.candidates?.[0];
-          for (const part of candidate?.content?.parts ?? []) {
-            // Skip the model's internal "thoughts" if any are returned.
-            if (part.text && !part.thought) {
-              text += part.text;
-              progress.streamed = true;
-              onText?.(part.text);
-            }
-          }
-          if (candidate?.finishReason) finishReason = candidate.finishReason;
-        }
+        events.forEach(handle);
       }
+      // The last event may not end with a blank line: process it too.
+      parseSse(buffer + decoder.decode() + "\n\n").events.forEach(handle);
     } catch (error) {
+      if (timedOut) {
+        trace(`${model}: no answer in time (${timedOut} timeout)`);
+        throw new ProviderError("timeout", model);
+      }
       throw asProviderError(error);
+    } finally {
+      clearTimeout(totalTimer);
+      clearTimeout(idleTimer);
+      signal?.removeEventListener("abort", onUserAbort);
     }
 
+    trace(
+      `${servedBy} answered: first chunk after ${firstChunkAt ? firstChunkAt - started : "?"} ms, ` +
+        `${text.length} chars in ${Date.now() - started} ms, finish=${finishReason ?? "?"}`,
+    );
     if (finishReason && BLOCKED.has(finishReason) && !text) {
       throw new ProviderError("refusal", "");
     }
