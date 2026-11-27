@@ -27,7 +27,8 @@ _A **deep cut** is a lesser-known track by an artist. Deep Cut is about personal
 Requires the Spotify desktop app with [Spicetify](https://spicetify.app) installed.
 
 1. Install **Deep Cut** from the Spicetify Marketplace (one click).
-2. Click the ✨ orb in Spotify's top bar and connect an AI (OpenRouter, local Ollama, or your own API key).
+2. Click the ✨ orb in Spotify's top bar and connect an AI: a free Gemini key from Google AI
+   Studio (default), or your own Claude API key (advanced).
 
 _(Marketplace listing comes with milestone M6.)_
 
@@ -118,8 +119,10 @@ spicetify watch -le    # terminal 2
 
 Your listening data is only sent to the AI provider **you** choose, at the moment you ask a
 question. API keys are stored locally in Spotify's storage, never logged, never sent anywhere
-else than the provider. "Disconnect my AI" erases the key. Note: using Claude requires an
-Anthropic API key (pay-as-you-go credits); a Claude Pro/Max subscription does not cover API use.
+else than the provider. "Disconnect my AI" erases the key. Gemini's free tier needs no
+credit card, but Google may use free-tier prompts to improve its products. Claude requires an
+Anthropic API key (pay-as-you-go); Claude Pro/Max or Google AI Pro subscriptions don't cover
+third-party apps.
 
 ## Known limitations
 
@@ -156,7 +159,8 @@ ordinateur (via Spicetify). Un clic sur l'orbe ✨ ouvre un panneau où tu peux 
 - remplir ta file d'attente selon une ambiance.
 
 **Installation visée** : installer Deep Cut depuis le Marketplace Spicetify, puis cliquer sur
-l'orbe et connecter une IA (OpenRouter, Ollama en local ou ta propre clé API).
+l'orbe et connecter une IA : une clé Gemini gratuite (Google AI Studio, sans carte bancaire) par
+défaut, ou ta propre clé API Claude dans les options avancées.
 
 **Principes** : le code calcule les statistiques, l'IA les interprète ; aucune suggestion
 n'est inventée (chaque titre est vérifié dans le catalogue) ; tes données d'écoute ne partent

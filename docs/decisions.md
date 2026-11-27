@@ -2,6 +2,16 @@
 
 A short log of the choices that shaped Deep Cut, and why. Newest first.
 
+## D9 — Gemini's free tier as the default AI (2026-11-27)
+
+Consumer subscriptions (Claude Pro/Max, Google AI Pro) don't cover third-party apps, and the
+Claude API is pay-as-you-go. The Gemini API has a free tier with a key from Google AI Studio
+(no credit card), so it is the default; Claude stays available under "Advanced options".
+The Gemini adapter uses plain `fetch` (two REST calls) rather than Google's SDK, whose browser
+build is ~1.3 MB. Models are discovered with the key (`GET /v1beta/models`) instead of being
+hard-coded, so new Gemini versions are picked up automatically. Trade-off to keep visible: on
+the free tier, Google may use prompts to improve its products (stated in the connect panel).
+
 ## D8 — Drawer placed between the top bar and the player bar (2026-11-27)
 
 A full-height drawer put its close button right on top of the window's own close button

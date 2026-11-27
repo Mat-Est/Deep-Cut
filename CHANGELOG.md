@@ -6,6 +6,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-11-27
+
+### Added
+
+- **Gemini is now the default AI, for free**: paste a free Google AI Studio key (no credit card);
+  Deep Cut lists the models available to that key and picks the newest stable Flash model.
+- Gemini adapter written with plain `fetch` (streaming over SSE), with unit tests.
+
+### Changed
+
+- Claude (paid Anthropic API key) moved under "Advanced options" in the connect panel.
+- Error messages no longer name a specific provider.
+
 ## [0.2.0] - 2026-11-27
 
 ### Added
