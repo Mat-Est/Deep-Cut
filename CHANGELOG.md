@@ -6,6 +6,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-11-27
+
+### Fixed
+
+- Track search on Spotify 1.3.11: its internal search queries were renamed. Deep Cut now tries
+  `searchModalResults` and `searchSuggestions` first (checked on a real Spotify 1.3.11), then
+  the older names. The Web API (429 for extensions) is paused for 10 minutes after a 429.
+
 ## [0.6.0] - 2026-11-27
 
 ### Fixed

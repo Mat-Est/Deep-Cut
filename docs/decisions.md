@@ -10,8 +10,10 @@ token, and CosmosAsync builds its auth header from internal state that changes w
 updates. Spotify's own search bar uses persisted GraphQL queries; `spicetify apply` extracts
 their definitions from the installed client (`Spicetify.GraphQL.Definitions`, see
 `src/preprocess/preprocess.go` in spicetify/cli), so they always match the user's version.
-Deep Cut tries `searchTracks`, then `searchDesktop`, then the Web API, remembers the first that
-works, and reads any of their response shapes with a tolerant extractor (`extract.ts`, tested
+Spotify renames these queries between versions: on Spotify 1.3.11 (checked on the user's
+machine) `searchTracks`/`searchDesktop` are gone and `searchModalResults` /
+`searchSuggestions` work, while the Web API answers 429. Deep Cut tries those four names in
+that order, then the Web API, remembers the first that works, and reads any of their response shapes with a tolerant extractor (`extract.ts`, tested
 on both formats).
 
 ## D12 — Two free AIs instead of one: Gemini + Groq as backup (2026-11-27)

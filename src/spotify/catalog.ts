@@ -5,11 +5,11 @@
  * user's own Spotify session. Anything we can't find is reported as
  * "not found", never replaced by a random track.
  *
- * Three routes, tried in this order, the first one that works is remembered:
- *  1. GraphQL "searchTracks"  — Spotify's own search (no Web API rate limits);
- *  2. GraphQL "searchDesktop" — same, the query behind the search page;
- *  3. Web API /v1/search via CosmosAsync — public API, heavily rate-limited
- *     for the desktop client's token, so only a last resort.
+ * Routes, tried in this order, the first one that works is remembered:
+ *  1. Spotify's own internal GraphQL searches (no Web API rate limits); their
+ *     names change between Spotify versions, see GRAPHQL_SEARCHES;
+ *  2. Web API /v1/search via CosmosAsync — public API, heavily rate-limited
+ *     for the desktop client's token (429), so only a last resort.
  * Responses are read with a tolerant extractor (extract.ts).
  */
 import { trace } from "../log";
@@ -55,9 +55,13 @@ function graphqlRoute(operation: string): Route {
   };
 }
 
+/** After a 429, leave the Web API alone for a while instead of hammering it. */
+let webApiBlockedUntil = 0;
+
 const webApiRoute: Route = {
   name: "webapi",
   search: async (query, limit) => {
+    if (Date.now() < webApiBlockedUntil) throw new Error("Web API paused after a 429");
     const url = `https://api.spotify.com/v1/search?q=${encodeURIComponent(query)}&type=track&limit=${limit}`;
     const response = (await schedule(() => Spicetify.CosmosAsync.get(url))) as {
       code?: number;
@@ -65,12 +69,26 @@ const webApiRoute: Route = {
     };
     const status =
       response?.code ?? (typeof response?.error === "object" ? response.error.status : undefined);
+    if (status === 429) webApiBlockedUntil = Date.now() + 10 * 60_000;
     if (status) throw new Error(`Web API ${status}`);
     return extractTracks(response);
   },
 };
 
-const ROUTES: Route[] = [graphqlRoute("searchTracks"), graphqlRoute("searchDesktop"), webApiRoute];
+/**
+ * Spotify renames its internal queries between versions. Checked on a real
+ * Spotify 1.3.11 (2026-11): "searchModalResults" and "searchSuggestions" work
+ * with the variables above and return tracks; "searchTracks"/"searchDesktop"
+ * (older versions) no longer exist there, and the Web API answers 429.
+ * Unknown names are skipped instantly, so older Spotify versions keep working.
+ */
+const GRAPHQL_SEARCHES = [
+  "searchModalResults",
+  "searchSuggestions",
+  "searchTracks",
+  "searchDesktop",
+];
+const ROUTES: Route[] = [...GRAPHQL_SEARCHES.map(graphqlRoute), webApiRoute];
 let preferred: Route | null = null;
 
 /**

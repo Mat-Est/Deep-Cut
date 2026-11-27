@@ -24,6 +24,37 @@ afterEach(() => {
 });
 
 describe("findTrack", () => {
+  it("uses searchModalResults, the search that works on Spotify 1.3.11", async () => {
+    // Shape observed on a real Spotify 1.3.11: searchV2.topResultsV2.itemsV2[].item.data
+    const answer = {
+      data: {
+        searchV2: {
+          topResultsV2: {
+            itemsV2: [
+              {
+                item: {
+                  __typename: "TrackResponseWrapper",
+                  data: { __typename: "Track", ...coma },
+                },
+              },
+            ],
+          },
+        },
+      },
+    };
+    const request = vi.fn(async () => answer);
+    vi.stubGlobal("Spicetify", {
+      GraphQL: {
+        Definitions: { searchModalResults: { op: "searchModalResults" }, searchSuggestions: {} },
+        Request: request,
+      },
+      CosmosAsync: { get: vi.fn(async () => ({ code: 429 })) },
+    });
+    const { findTrack } = await loadCatalog();
+    expect((await findTrack("Marilyn Manson", "Coma White"))?.uri).toBe("spotify:track:coma");
+    expect(request).toHaveBeenCalledWith({ op: "searchModalResults" }, expect.anything());
+  });
+
   it("uses Spotify's internal search when available", async () => {
     const request = vi.fn(async () => graphqlAnswer([coma, beautiful]));
     const cosmos = vi.fn();
