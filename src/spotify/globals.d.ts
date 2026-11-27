@@ -68,6 +68,25 @@ declare global {
       function get(url: string, body?: unknown, headers?: Record<string, string>): Promise<unknown>;
     }
 
+    /**
+     * Spotify's internal GraphQL client (the one its own search bar uses).
+     * `Definitions` holds the persisted queries found in the installed Spotify
+     * by `spicetify apply` (preprocess.go), e.g. "searchTracks", "searchDesktop".
+     * `Request` may be undefined if Spotify changed its internals.
+     */
+    namespace GraphQL {
+      const Definitions: Record<string, unknown>;
+      const Request:
+        | ((
+            definition: unknown,
+            variables: Record<string, unknown>,
+          ) => Promise<{
+            data?: unknown;
+            errors?: unknown[];
+          }>)
+        | undefined;
+    }
+
     /** Playback controls (spicetify/cli src/jsHelper/spicetifyWrapper/core.js). */
     namespace Player {
       function playUri(uri: string, context?: unknown, options?: unknown): Promise<void>;
