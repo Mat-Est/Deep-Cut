@@ -2,6 +2,38 @@
 
 A short log of the choices that shaped Deep Cut, and why. Newest first.
 
+## D13 — Search Spotify through its internal GraphQL, not the Web API (2026-11-27)
+
+In real use, every `api.spotify.com/v1/search` call made through `Spicetify.CosmosAsync`
+failed ("can't search Spotify"): the Web API is strongly rate-limited for the desktop client's
+token, and CosmosAsync builds its auth header from internal state that changes with Spotify
+updates. Spotify's own search bar uses persisted GraphQL queries; `spicetify apply` extracts
+their definitions from the installed client (`Spicetify.GraphQL.Definitions`, see
+`src/preprocess/preprocess.go` in spicetify/cli), so they always match the user's version.
+Deep Cut tries `searchTracks`, then `searchDesktop`, then the Web API, remembers the first that
+works, and reads any of their response shapes with a tolerant extractor (`extract.ts`, tested
+on both formats).
+
+## D12 — Two free AIs instead of one: Gemini + Groq as backup (2026-11-27)
+
+Gemini's free tier answered slowly or "overloaded". Alternatives were checked against their
+live APIs and current docs (2026-11):
+
+| Service                | Free limits (docs)                                                                                         | Speed                                           | Music knowledge                                       | Browser/CORS                       | Setup                           |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------- | ----------------------------------------------- | ----------------------------------------------------- | ---------------------------------- | ------------------------------- |
+| Gemini (AI Studio key) | Free tier on Flash models (3.8 Flash, 3.6 Flash, 3.5 Flash-Lite…); prompts used to improve Google products | Slow when "thinking" (Flash defaults to medium) | Best                                                  | Allowed for `xpui.app.spotify.com` | Google account, copy a key      |
+| Groq                   | 30 req/min, 1,000 req/day, 8K tokens/min per model (GPT-OSS 120B/20B, Qwen3.8 27B)                         | 500–1,000 tokens/s                              | Good, more misses on obscure tracks (filtered by D11) | `*`                                | Sign in (Google OK), copy a key |
+| OpenRouter `:free`     | 20 req/min, **50 req/day** (1,000 after buying $10 of credits)                                             | Varies, shared                                  | Depends on model                                      | `*`                                | One-click OAuth (PKCE)          |
+| Cerebras               | Free tier                                                                                                  | Very fast                                       | Open models                                           | `*`                                | Copy a key                      |
+| Ollama (local)         | Unlimited                                                                                                  | Depends on the PC                               | Small models                                          | Needs `OLLAMA_ORIGINS` set         | Install + multi-GB download     |
+
+Decision: Gemini stays the default (best knowledge), made faster by requesting the lowest
+thinking level each model accepts (`MINIMAL` → `LOW` → none, adaptive and remembered); Groq is
+offered as a free, very fast **backup**: a `FailoverProvider` hands over at once when Gemini is
+saturated, out of quota, silent or unreachable. Both keys take ~2 minutes to create and cost
+nothing. OpenRouter's 50 requests/day are too few to be the default; its one-click OAuth stays
+on the roadmap.
+
 ## D11 — Tracks in a text block, checked by code (no tool calls yet) (2026-11-27)
 
 To make recommendations playable, the model ends its answer with a ` ```tracks ` block

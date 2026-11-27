@@ -5,7 +5,7 @@
 > a genre, and get the answer right next to your music.
 
 [![CI](https://github.com/Mat-Est/Deep-Cut/actions/workflows/ci.yml/badge.svg)](https://github.com/Mat-Est/Deep-Cut/actions/workflows/ci.yml)
-![Version](https://img.shields.io/badge/version-0.5-blue)
+![Version](https://img.shields.io/badge/version-0.6-blue)
 ![Status](https://img.shields.io/badge/status-early%20development-orange)
 ![License](https://img.shields.io/badge/license-MIT-blue)
 
@@ -15,21 +15,25 @@ _A **deep cut** is a lesser-known track by an artist. Deep Cut is about personal
 
 🇫🇷 **Guide utilisateur en français : [docs/guide-fr.md](docs/guide-fr.md)**
 
-## What works today (v0.5)
+## What works today (v0.6)
 
 - ✨ **An orb in Spotify's top bar** that opens a side panel, placed between the top bar and the
   player bar.
 - 🤖 **Connect an AI for free**: paste a free [Google AI Studio](https://aistudio.google.com)
-  key (no credit card). Deep Cut lists the Gemini models your key can use and picks the newest
-  stable Flash model. A paid Claude API key is available under "Advanced options".
+  key (no credit card). Deep Cut lists the Gemini models your key can use, picks the newest
+  stable Flash model and asks it to think as little as possible, for fast answers.
+- ⚡ **Free backup AI**: add a free [Groq](https://console.groq.com) key too; if Gemini is
+  saturated, out of quota or silent, Deep Cut switches to Groq (answers in a second or two)
+  automatically. A paid Claude API key is available under "Advanced options".
 - 💬 **Chat about music** with streamed answers, a Stop button, suggestions, "New conversation"
   and clear error messages (invalid key, daily limit reached, offline…).
-- 🎵 **Connected to Spotify**: every track the AI recommends is searched in Spotify's catalogue;
+- 🎵 **Connected to Spotify**: every track the AI recommends is searched in Spotify's catalogue
+  (through Spotify's own internal search);
   the ones found appear with their cover and ▶ Play / + Queue buttons (plus "Play all" and "Add
   all to queue"), the others are left out, never swapped for another song.
-- 🔁 **Resilient on the free tier**: if Gemini is saturated, Deep Cut retries, then switches to
-  another Flash model and tells you which one answered. A **Model** drop-down lets you switch
-  model yourself.
+- 🔁 **Resilient on free tiers**: a saturated or silent model is skipped at once for another
+  one (or for the backup AI), with a note saying who answered. A **Model** drop-down lets you
+  switch model yourself.
 - 🌍 French interface by default, English included.
 
 ### Things you can ask
@@ -72,11 +76,16 @@ Step-by-step guide for non-developers (in French): [docs/guide-fr.md](docs/guide
 
 ## Is it free?
 
-Yes, with Gemini. A key created in Google AI Studio uses the **free tier of the Gemini API**: no
-credit card, a daily request limit, and when the limit is reached requests are refused, never
-billed, as long as you don't enable billing on your Google project. Any Google account works;
-consumer subscriptions (Google AI Pro, Claude Pro/Max) don't apply to third-party apps. On the
-free tier, Google may use prompts to improve its products.
+Yes. Both default options are free and need no credit card:
+
+- **Gemini**: a key created in Google AI Studio uses the free tier of the Gemini API. When a
+  limit is reached, requests are refused, never billed, as long as you don't enable billing on
+  your Google project. On the free tier, Google may use prompts to improve its products.
+- **Groq**: free plan, about 30 requests/minute and 1,000/day per model (Groq docs, 2026-11).
+
+Any Google account works; consumer subscriptions (Google AI Pro, Claude Pro/Max, ChatGPT Plus)
+don't apply to third-party apps. The comparison of free options (Gemini, Groq, OpenRouter,
+Cerebras, Ollama) is in [decision D12](docs/decisions.md).
 
 Claude (advanced option) needs an Anthropic API key, billed per use. A ChatGPT subscription
 can't be used either: OpenAI's API is paid ("Sign in with ChatGPT" is on the roadmap, to be
@@ -94,8 +103,8 @@ flowchart TB
     end
     subgraph Providers["LLM adapters"]
         Gem["gemini ✅<br/>free tier, fetch + SSE"]
+        OAI["openaiCompatible ✅<br/>Groq (free backup) · later OpenRouter, Ollama…"]
         Ant["anthropic ✅<br/>official SDK"]
-        OAI["openaiCompatible<br/>OpenRouter · Ollama · OpenAI · Mistral"]
     end
     subgraph Tools["3 · Tools"]
         T1["get_listening_summary · get_top · compare_periods"]
@@ -132,8 +141,11 @@ flowchart TB
 - **Adapter pattern for AI providers.** The rest of the code speaks one internal format
   (`src/providers/types.ts`); each provider adapter translates. Adding a provider means adding
   one file.
-- **Free by default.** Gemini's free tier is the default provider; models are discovered with
-  the user's key instead of being hard-coded.
+- **Free by default, fast by design.** Gemini's free tier is the default provider (models are
+  discovered with the user's key, thinking kept to the minimum each model accepts) and Groq
+  can be added as a free backup behind a failover chain ([D12](docs/decisions.md)).
+- **Spotify's own search.** Tracks are looked up with the GraphQL queries Spotify's search bar
+  uses, not the rate-limited Web API ([D13](docs/decisions.md)).
 - **One layer to repair.** Spotify's internal APIs change without notice, so all access is
   isolated in `src/spotify/` (enforced by an ESLint rule).
 
@@ -185,7 +197,7 @@ scripts/build.mjs  esbuild build script (replaces spicetify-creator)
 Your messages (and, from M1, your listening data) are only sent to the AI provider **you**
 choose, at the moment you ask a question. API keys are stored locally in Spotify's storage,
 never logged, sent only to that provider, in a header (never in a URL). "Disconnect my AI"
-erases the key. On Gemini's free tier, Google may use prompts to improve its products.
+erases the keys. On Gemini's free tier, Google may use prompts to improve its products.
 
 ## Known limitations
 
@@ -203,7 +215,8 @@ with Spicetify is not officially supported by Spotify; use at your own risk.
 ## Credits
 
 - [Spicetify](https://spicetify.app): the platform that makes this possible.
-- [Google Gemini API](https://ai.google.dev) and [Anthropic Claude API](https://platform.claude.com).
+- [Google Gemini API](https://aistudio.google.com), [Groq](https://groq.com) and
+  [Anthropic Claude API](https://platform.claude.com).
 - [harbassan/spicetify-apps](https://github.com/harbassan/spicetify-apps) (MIT): reference for
   reading listening data through Spicetify (M1).
 
@@ -219,8 +232,9 @@ with Spicetify is not officially supported by Spotify; use at your own risk.
 ordinateur (via Spicetify). Un clic sur l'orbe ✨ ouvre un panneau où tu discutes musique avec
 une IA.
 
-**Aujourd'hui (v0.5)** : connexion gratuite à Gemini (clé Google AI Studio, sans carte
-bancaire) ou à Claude (clé payante, options avancées), et chat en direct pour découvrir des
+**Aujourd'hui (v0.6)** : connexion gratuite à Gemini (clé Google AI Studio, sans carte
+bancaire), avec Groq en secours gratuit et ultra-rapide, ou à Claude (clé payante, options
+avancées), et chat en direct pour découvrir des
 artistes, des deep cuts, des genres. Les titres recommandés sont vérifiés dans Spotify et se
 lancent ou s'ajoutent à la file d'un clic.
 

@@ -56,6 +56,7 @@ export type ProviderErrorCode =
   | "timeout" // no answer in time
   | "refusal" // the model declined to answer
   | "not_found" // unknown model
+  | "bad_request" // the API rejected the request's content or options (HTTP 400)
   | "aborted" // user pressed Stop
   | "unknown";
 

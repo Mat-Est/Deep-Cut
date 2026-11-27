@@ -1,4 +1,4 @@
-# Guide utilisateur de Deep Cut (v0.5)
+# Guide utilisateur de Deep Cut (v0.6)
 
 Deep Cut ajoute un assistant IA de découverte musicale dans l'application Spotify pour
 ordinateur. Ce guide explique comment l'installer, le connecter gratuitement et s'en servir,
@@ -108,9 +108,24 @@ modèle et le début de ta clé s'affichent en bas du panneau.
   larges ; les modèles « Pro » sont plus poussés mais ont en général des limites gratuites
   plus basses.
 - **Nouvelle conversation** efface la discussion en cours.
-- **Déconnecter mon IA** (deux clics pour confirmer) efface ta clé de l'ordinateur.
+- **Déconnecter mon IA** (deux clics pour confirmer) efface tes clés de l'ordinateur.
 
 > Tu as une clé API Claude (payante) ? Elle se configure dans **⚙️ Options avancées**.
+
+### Recommandé : ajouter Groq en secours (gratuit, 2 minutes)
+
+Gemini est celui qui connaît le mieux la musique, mais son offre gratuite est parfois saturée.
+**Groq** est gratuit lui aussi et répond en une à deux secondes. Avec les deux, Deep Cut passe
+tout seul sur Groq quand Gemini est lent, saturé ou à sa limite du jour.
+
+1. En bas du panneau, clique sur **« ⚡ Ajouter une IA de secours gratuite »**.
+2. Clique sur **« Ouvrir console.groq.com »** et connecte-toi (avec ton compte Google par
+   exemple).
+3. Clique sur **« Create API Key »**, copie la clé (elle commence par `gsk_`).
+4. Colle-la et clique sur **Connecter**.
+
+En bas du panneau, tu vois alors **IA : Gemini** et **Secours : Groq**. **⇅ Inverser** met Groq
+en premier si tu préfères la vitesse, et **Retirer** enlève le secours.
 
 ## 5. Ce que tu peux demander
 
@@ -166,26 +181,30 @@ d'Anthropic (Claude) sont payantes à l'usage ; Gemini est la seule option gratu
 l'instant.
 
 **« Les serveurs de l'IA sont saturés »** : sur l'offre gratuite, Google est parfois débordé.
-Deep Cut réessaie alors tout seul, puis passe sur un autre modèle Flash ; une petite note sous
-la réponse indique quel modèle a répondu. Si le message s'affiche quand même, attends une
-minute ou choisis un autre modèle dans le menu **Modèle**.
+Deep Cut passe alors tout seul sur un autre modèle Gemini, ou sur Groq si tu l'as ajouté en
+secours (le plus efficace) ; une petite note sous la réponse indique qui a répondu. Si le
+message s'affiche quand même, attends une minute ou choisis un autre modèle dans le menu.
+
+**Groq** (secours) est gratuit aussi : environ 30 requêtes par minute et 1 000 par jour, sans
+carte bancaire.
 
 Les conditions exactes (limites, pays) peuvent évoluer : la page « Pricing » de la
 documentation de l'API Gemini fait foi.
 
 ## 7. Dépannage
 
-| Problème                                            | Solution                                                                                 |
-| --------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| Spicetify (et l'orbe) ont disparu                   | Spotify s'est mis à jour : ferme-le et lance `spicetify backup apply`                    |
-| `spicetify apply` parle de « backup » ou de version | `spicetify backup apply`, sinon `spicetify restore backup apply`                         |
-| Version de Spotify non prise en charge              | `spicetify upgrade`, puis `spicetify backup apply`                                       |
-| `spicetify` ou `npm` « n'est pas reconnu »          | Ferme et rouvre PowerShell ; sinon réinstalle Spicetify ou Node.js                       |
-| L'orbe n'apparaît pas                               | Vérifie `spicetify config extensions` (doit lister `deep-cut.js`) puis `spicetify apply` |
-| « Clé API refusée »                                 | Recopie la clé en entier depuis AI Studio                                                |
-| « Limite de requêtes atteinte »                     | Limite gratuite : attends quelques minutes, ou le lendemain                              |
-| « Les serveurs de l'IA sont saturés »               | Google est débordé : attends une minute ou change de modèle (menu **Modèle**)            |
-| « Impossible de joindre le service d'IA »           | Vérifie ta connexion internet                                                            |
+| Problème                                            | Solution                                                                                                            |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Spicetify (et l'orbe) ont disparu                   | Spotify s'est mis à jour : ferme-le et lance `spicetify backup apply`                                               |
+| `spicetify apply` parle de « backup » ou de version | `spicetify backup apply`, sinon `spicetify restore backup apply`                                                    |
+| Version de Spotify non prise en charge              | `spicetify upgrade`, puis `spicetify backup apply`                                                                  |
+| `spicetify` ou `npm` « n'est pas reconnu »          | Ferme et rouvre PowerShell ; sinon réinstalle Spicetify ou Node.js                                                  |
+| L'orbe n'apparaît pas                               | Vérifie `spicetify config extensions` (doit lister `deep-cut.js`) puis `spicetify apply`                            |
+| « Clé API refusée »                                 | Recopie la clé en entier depuis AI Studio                                                                           |
+| « Limite de requêtes atteinte »                     | Limite gratuite : attends quelques minutes, ou le lendemain                                                         |
+| « Les serveurs de l'IA sont saturés »               | Google est débordé : attends une minute ou change de modèle (menu **Modèle**)                                       |
+| « Impossible de joindre le service d'IA »           | Vérifie ta connexion internet                                                                                       |
+| « Impossible de chercher dans Spotify »             | Lance `spicetify apply` (Spicetify relit alors la recherche interne de ta version de Spotify), puis relance Spotify |
 
 Pour un problème plus précis, ouvre la console de Spotify et regarde les lignes rouges qui
 commencent par `[Deep Cut]` :

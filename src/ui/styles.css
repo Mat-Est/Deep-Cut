@@ -406,6 +406,25 @@
   max-height: 120px;
 }
 
+.dc-link-button {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--dc-accent);
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+
+.dc-link-button:hover {
+  text-decoration: underline;
+}
+
+.dc-settings .dc-row {
+  flex-wrap: wrap;
+  gap: 4px 6px;
+}
+
 .dc-model-picker {
   display: flex;
   gap: 6px;

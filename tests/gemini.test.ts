@@ -70,7 +70,8 @@ describe("toGeminiError", () => {
     [404, "not_found"],
     [429, "rate_limit"],
     [503, "overloaded"],
-    [400, "unknown"],
+    [400, "bad_request"],
+    [418, "unknown"],
   ])("maps HTTP %i to %s", (status, code) => {
     expect(toGeminiError(status, { error: { message: "m" } }).code).toBe(code);
   });

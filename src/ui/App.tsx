@@ -1,25 +1,29 @@
 /**
- * Top-level component: shows the connect panel until an AI is connected,
- * then the chat. Also owns "New conversation" and "Disconnect my AI".
+ * Top-level component: connect panel until an AI is connected, then the chat.
+ * The footer shows the main AI and its optional free backup, lets the user
+ * change models, add/remove the backup, swap them, start a new conversation
+ * or disconnect everything.
  */
 import React, { useEffect, useState } from "react";
 import {
   type Connection,
-  clearConnection,
-  loadConnection,
+  PROVIDER_NAMES,
+  clearConnections,
+  loadConnections,
   maskKey,
-  saveConnection,
+  saveConnections,
 } from "../auth/connection";
 import { t } from "../i18n";
 import { storage } from "../spotify/spicetify";
 import { Chat } from "./Chat";
 import { ConnectPanel } from "./ConnectPanel";
 import { Drawer } from "./Drawer";
-import { ModelPicker } from "./ModelPicker";
 import type { DrawerStore } from "./drawerState";
+import { ModelPicker } from "./ModelPicker";
 
 export function App({ store }: { store: DrawerStore }) {
-  const [connection, setConnection] = useState<Connection | null>(() => loadConnection(storage));
+  const [connections, setConnections] = useState<Connection[]>(() => loadConnections(storage));
+  const [addingBackup, setAddingBackup] = useState(false);
   const [resetSignal, setResetSignal] = useState(0);
   const [confirming, setConfirming] = useState(false);
 
@@ -30,28 +34,54 @@ export function App({ store }: { store: DrawerStore }) {
     return () => window.clearTimeout(timer);
   }, [confirming]);
 
+  const update = (next: Connection[]) => {
+    saveConnections(storage, next);
+    setConnections(next);
+  };
+
   const disconnect = () => {
     if (!confirming) {
       setConfirming(true);
       return;
     }
-    clearConnection(storage);
-    setConnection(null);
+    clearConnections(storage);
+    setConnections([]);
     setConfirming(false);
+    setAddingBackup(false);
   };
 
-  // Switching model keeps the conversation: Chat just gets a new provider.
-  const changeModel = (next: Connection) => {
-    saveConnection(storage, next);
-    setConnection(next);
-  };
+  const [main, backup] = connections;
 
-  const footer = connection && (
-    <div className="dc-settings">
-      <div className="dc-row dc-small">
-        <ModelPicker connection={connection} onChange={changeModel} />
-        <span className="dc-muted">· {maskKey(connection.apiKey)}</span>
+  const footer = main && !addingBackup && (
+    <div className="dc-settings dc-small">
+      <div className="dc-row">
+        <span className="dc-muted">{t("settings.main")}</span>
+        <span>{PROVIDER_NAMES[main.provider]}</span>
+        <ModelPicker connection={main} onChange={(c) => update([c, ...connections.slice(1)])} />
+        <span className="dc-muted">{maskKey(main.apiKey)}</span>
       </div>
+      {backup ? (
+        <div className="dc-row">
+          <span className="dc-muted">{t("settings.backup")}</span>
+          <span>{PROVIDER_NAMES[backup.provider]}</span>
+          <ModelPicker connection={backup} onChange={(c) => update([main, c])} />
+          <button
+            type="button"
+            className="dc-link-button"
+            title={t("settings.swapHint")}
+            onClick={() => update([backup, main])}
+          >
+            ⇅ {t("settings.swap")}
+          </button>
+          <button type="button" className="dc-link-button" onClick={() => update([main])}>
+            {t("settings.removeBackup")}
+          </button>
+        </div>
+      ) : (
+        <button type="button" className="dc-link-button" onClick={() => setAddingBackup(true)}>
+          ⚡ {t("settings.addBackup")}
+        </button>
+      )}
       <div className="dc-row">
         <button
           type="button"
@@ -71,13 +101,28 @@ export function App({ store }: { store: DrawerStore }) {
     </div>
   );
 
+  let body: React.ReactNode;
+  if (!main) {
+    body = <ConnectPanel onConnected={(c) => update([c])} />;
+  } else if (addingBackup) {
+    body = (
+      <ConnectPanel
+        backupMode
+        exclude={connections.map((c) => c.provider)}
+        onConnected={(c) => {
+          update([...connections, c]);
+          setAddingBackup(false);
+        }}
+        onCancel={() => setAddingBackup(false)}
+      />
+    );
+  } else {
+    body = <Chat key={resetSignal} connections={connections} />;
+  }
+
   return (
     <Drawer store={store} footer={footer}>
-      {connection ? (
-        <Chat key={resetSignal} connection={connection} />
-      ) : (
-        <ConnectPanel onConnected={setConnection} />
-      )}
+      {body}
     </Drawer>
   );
 }

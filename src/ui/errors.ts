@@ -26,6 +26,8 @@ export function describeError(error: unknown): string {
       return t("error.not_found");
     case "aborted":
       return t("error.aborted");
+    case "bad_request":
+      return t("error.unknown", { detail: detail || "?" });
     default:
       return t("error.unknown", { detail: detail || "?" });
   }

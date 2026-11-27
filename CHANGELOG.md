@@ -6,6 +6,31 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-11-27
+
+### Fixed
+
+- **"Can't search Spotify right now"**: track lookups now use Spotify's own internal search
+  (GraphQL `searchTracks` / `searchDesktop`, the queries behind its search bar, read from the
+  installed Spotify by Spicetify) instead of the heavily rate-limited Web API, which stays as a
+  last resort. The route that works is remembered. Responses are read by a tolerant extractor
+  that understands both formats.
+- Play / queue use Spotify's own PlayerAPI when available (Spicetify's helpers as fallback).
+
+### Added
+
+- **Groq**, a second free AI (free key, no credit card, very fast), through a new
+  OpenAI-compatible adapter (reusable for OpenRouter, Cerebras, Mistral, Ollama).
+- **Backup AI**: connect Gemini _and_ Groq; if the main one is saturated, out of quota, silent
+  or unreachable, Deep Cut switches to the other immediately ("Swap" and "Remove" in the
+  footer).
+
+### Changed
+
+- **Faster Gemini answers**: requests ask for the lowest "thinking" level the model accepts
+  (MINIMAL, else LOW; remembered per model). An overloaded model is skipped at once for another
+  Flash model instead of being retried first; 15 s without data / 90 s in total per attempt.
+
 ## [0.5.0] - 2026-11-27
 
 ### Added

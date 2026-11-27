@@ -13,7 +13,7 @@ import {
 } from "../agent/trackBlock";
 import type { Connection } from "../auth/connection";
 import { getLanguage, t } from "../i18n";
-import { createProvider } from "../providers";
+import { createChain } from "../providers";
 import { type ChatMessage, ProviderError } from "../providers/types";
 import { describeError } from "./errors";
 import { FormattedText } from "./FormattedText";
@@ -31,8 +31,8 @@ const SUGGESTIONS = ["chat.suggestion1", "chat.suggestion2", "chat.suggestion3"]
  * "New conversation" remounts this component (App changes its `key`), which
  * resets all state and aborts any running request through the cleanup below.
  */
-export function Chat({ connection }: { connection: Connection }) {
-  const provider = useMemo(() => createProvider(connection), [connection]);
+export function Chat({ connections }: { connections: readonly Connection[] }) {
+  const provider = useMemo(() => createChain(connections), [connections]);
 
   const [messages, setMessages] = useState<DisplayedMessage[]>([]);
   const [draft, setDraft] = useState("");

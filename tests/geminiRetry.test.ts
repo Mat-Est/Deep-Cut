@@ -1,27 +1,28 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GeminiProvider, pickFallbackModels } from "../src/providers/gemini";
+import { resetAdaptiveOptions } from "../src/providers/stream";
 
 /** One SSE answer from Google, as the real API streams it. */
 function sse(text: string): Response {
   const event = { candidates: [{ content: { parts: [{ text }] }, finishReason: "STOP" }] };
   return new Response(`data: ${JSON.stringify(event)}\r\n\r\n`, { status: 200 });
 }
-const overloaded = () =>
-  new Response(JSON.stringify({ error: { code: 503, message: "The model is overloaded." } }), {
-    status: 503,
-  });
-const quota = () =>
-  new Response(JSON.stringify({ error: { code: 429, message: "Quota exceeded." } }), {
-    status: 429,
-  });
+const httpError =
+  (status: number, extra: object = {}) =>
+  () =>
+    new Response(JSON.stringify({ error: { code: status, message: `HTTP ${status}`, ...extra } }), {
+      status,
+    });
+const overloaded = httpError(503);
+const quota = httpError(429);
 const modelList = () =>
   new Response(
     JSON.stringify({
       models: [
-        "gemini-3.0-flash",
-        "gemini-3.0-flash-lite",
-        "gemini-2.5-flash",
-        "gemini-3.0-pro",
+        "gemini-3.8-flash",
+        "gemini-3.5-flash-lite",
+        "gemini-3.6-flash",
+        "gemini-4-hydrogen",
       ].map((id) => ({
         name: `models/${id}`,
         displayName: id.toUpperCase(),
@@ -31,88 +32,116 @@ const modelList = () =>
     { status: 200 },
   );
 
-/** Route fake responses by URL: `answers[modelId]` is a queue of responses. */
+interface Call {
+  model: string;
+  thinking?: string | undefined;
+}
+
+/** Route fake responses by model: `answers[modelId]` is a queue of responses. */
 function fakeGoogle(answers: Record<string, (() => Response)[]>) {
-  const calls: string[] = [];
-  const fetchMock = vi.fn(async (url: string) => {
-    if (url.includes("/models?")) {
-      calls.push("list");
-      return modelList();
-    }
-    const model = /models\/([^:]+):/.exec(url)?.[1] ?? "?";
-    calls.push(model);
-    const next = answers[model]?.shift();
-    return next ? next() : overloaded();
-  });
-  vi.stubGlobal("fetch", fetchMock);
+  const calls: Call[] = [];
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url: string, init?: RequestInit) => {
+      if (url.includes("/models?")) return modelList();
+      const model = /models\/([^:]+):/.exec(url)?.[1] ?? "?";
+      const body = JSON.parse(String(init?.body ?? "{}")) as {
+        generationConfig?: { thinkingConfig?: { thinkingLevel?: string } };
+      };
+      calls.push({ model, thinking: body.generationConfig?.thinkingConfig?.thinkingLevel });
+      const next = answers[model]?.shift();
+      return next ? next() : overloaded();
+    }),
+  );
   return calls;
 }
 
 const noWait = vi.fn(async () => {});
-const ask = (provider: GeminiProvider) =>
-  provider.chat({ system: "S", messages: [{ role: "user", text: "hi" }] });
+const provider = (model = "gemini-3.8-flash") =>
+  new GeminiProvider({ apiKey: "key", model, modelLabel: "Gemini 3.8 Flash", sleep: noWait });
+const ask = (p: GeminiProvider, onStatus?: (s: unknown) => void) =>
+  p.chat({
+    system: "S",
+    messages: [{ role: "user", text: "hi" }],
+    ...(onStatus ? { onStatus } : {}),
+  });
 
+beforeEach(() => {
+  resetAdaptiveOptions();
+  vi.spyOn(console, "info").mockImplementation(() => {});
+});
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
   noWait.mockClear();
 });
 
-describe("Gemini retries and fallbacks", () => {
-  it("retries an overloaded model, then answers", async () => {
-    const calls = fakeGoogle({ "gemini-3.0-flash": [overloaded, () => sse("Hello")] });
-    const result = await ask(new GeminiProvider("key", "gemini-3.0-flash", noWait));
-    expect(result.text).toBe("Hello");
-    expect(result.fallbackModel).toBeUndefined();
-    expect(calls).toEqual(["gemini-3.0-flash", "gemini-3.0-flash"]);
-    expect(noWait).toHaveBeenCalledTimes(1);
+describe("Gemini speed settings", () => {
+  it("asks for minimal thinking first", async () => {
+    const calls = fakeGoogle({ "gemini-3.8-flash": [() => sse("Hello")] });
+    expect((await ask(provider())).text).toBe("Hello");
+    expect(calls).toEqual([{ model: "gemini-3.8-flash", thinking: "MINIMAL" }]);
   });
 
-  it("switches to another Flash model when one stays overloaded", async () => {
+  it("falls back to a level the model accepts, and remembers it", async () => {
     const calls = fakeGoogle({
-      "gemini-3.0-flash": [overloaded, overloaded, overloaded],
-      "gemini-3.0-flash-lite": [() => sse("From lite")],
+      "gemini-3.8-flash": [
+        httpError(400, { status: "INVALID_ARGUMENT" }),
+        () => sse("A"),
+        () => sse("B"),
+      ],
     });
-    const result = await ask(new GeminiProvider("key", "gemini-3.0-flash", noWait));
-    expect(result.text).toBe("From lite");
-    expect(result.fallbackModel).toBe("GEMINI-3.0-FLASH-LITE");
-    expect(calls).toEqual([
-      "gemini-3.0-flash",
-      "gemini-3.0-flash",
-      "gemini-3.0-flash",
-      "list",
-      "gemini-3.0-flash-lite",
+    const p = provider();
+    expect((await ask(p)).text).toBe("A");
+    expect((await ask(p)).text).toBe("B");
+    expect(calls.map((c) => c.thinking)).toEqual(["MINIMAL", "LOW", "LOW"]);
+  });
+});
+
+describe("Gemini fallbacks", () => {
+  it("switches to another Flash model at once when one is overloaded", async () => {
+    const calls = fakeGoogle({
+      "gemini-3.8-flash": [overloaded],
+      "gemini-3.6-flash": [() => sse("From 3.6")],
+    });
+    const statuses: unknown[] = [];
+    const result = await ask(provider(), (s) => statuses.push(s));
+    expect(result).toMatchObject({ text: "From 3.6", fallbackModel: "GEMINI-3.6-FLASH" });
+    expect(calls.map((c) => c.model)).toEqual(["gemini-3.8-flash", "gemini-3.6-flash"]);
+    expect(statuses).toEqual([
+      { type: "switching", from: "Gemini 3.8 Flash", to: "GEMINI-3.6-FLASH" },
     ]);
-  });
-
-  it("switches model right away when the free quota is used up (no retry)", async () => {
-    const calls = fakeGoogle({
-      "gemini-3.0-flash": [quota],
-      "gemini-3.0-flash-lite": [() => sse("ok")],
-    });
-    const result = await ask(new GeminiProvider("key", "gemini-3.0-flash", noWait));
-    expect(result.text).toBe("ok");
-    expect(calls).toEqual(["gemini-3.0-flash", "list", "gemini-3.0-flash-lite"]);
     expect(noWait).not.toHaveBeenCalled();
   });
 
-  it("gives up with 'overloaded' when every model is busy", async () => {
+  it("switches model when the free quota is used up", async () => {
+    fakeGoogle({ "gemini-3.8-flash": [quota], "gemini-3.6-flash": [() => sse("ok")] });
+    expect((await ask(provider())).text).toBe("ok");
+  });
+
+  it("retries the chosen model once more if every model was overloaded", async () => {
+    const calls = fakeGoogle({ "gemini-3.8-flash": [overloaded, () => sse("finally")] });
+    expect((await ask(provider())).text).toBe("finally");
+    expect(calls.map((c) => c.model)).toEqual([
+      "gemini-3.8-flash",
+      "gemini-3.6-flash",
+      "gemini-3.5-flash-lite",
+      "gemini-3.8-flash",
+    ]);
+    expect(noWait).toHaveBeenCalledTimes(1);
+  });
+
+  it("gives up with 'overloaded' when everything stays busy", async () => {
     fakeGoogle({});
-    await expect(ask(new GeminiProvider("key", "gemini-3.0-flash", noWait))).rejects.toMatchObject({
-      code: "overloaded",
-    });
+    await expect(ask(provider())).rejects.toMatchObject({ code: "overloaded" });
   });
 
   it("never retries an invalid key", async () => {
-    const invalid = () =>
-      new Response(
-        JSON.stringify({ error: { code: 400, details: [{ reason: "API_KEY_INVALID" }] } }),
-        { status: 400 },
-      );
-    const calls = fakeGoogle({ "gemini-3.0-flash": [invalid] });
-    await expect(ask(new GeminiProvider("bad", "gemini-3.0-flash", noWait))).rejects.toMatchObject({
-      code: "auth",
+    const calls = fakeGoogle({
+      "gemini-3.8-flash": [httpError(400, { details: [{ reason: "API_KEY_INVALID" }] })],
     });
-    expect(calls).toEqual(["gemini-3.0-flash"]);
+    await expect(ask(provider())).rejects.toMatchObject({ code: "auth" });
+    expect(calls).toHaveLength(1);
   });
 
   it("does not retry once text was shown (no duplicated answers)", async () => {
@@ -123,39 +152,17 @@ describe("Gemini retries and fallbacks", () => {
         status: 200,
       });
     };
-    const calls = fakeGoogle({ "gemini-3.0-flash": [midStreamError] });
-    const provider = new GeminiProvider("key", "gemini-3.0-flash", noWait);
-    await expect(ask(provider)).rejects.toMatchObject({ code: "overloaded" });
-    expect(calls).toEqual(["gemini-3.0-flash"]); // no retry, no other model
-    expect(noWait).not.toHaveBeenCalled();
+    const calls = fakeGoogle({ "gemini-3.8-flash": [midStreamError] });
+    await expect(ask(provider())).rejects.toMatchObject({ code: "overloaded" });
+    expect(calls).toHaveLength(1);
   });
-});
 
-describe("pickFallbackModels", () => {
-  const m = (id: string) => ({ id, label: id });
-  it("prefers other stable Flash models and skips Pro/experimental", () => {
-    const models = [
-      "gemini-3.0-flash",
-      "gemini-3.0-flash-preview",
-      "gemini-3.0-flash-lite",
-      "gemini-3.0-pro",
-      "gemini-2.5-flash",
-      "gemini-2.0-flash-exp",
-    ].map(m);
-    expect(pickFallbackModels(models, "gemini-3.0-flash").map((x) => x.id)).toEqual([
-      "gemini-3.0-flash-lite",
-      "gemini-2.5-flash",
-    ]);
-  });
-});
-
-describe("Gemini timeouts", () => {
   it("gives up on a silent model and switches to another one", async () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(async (url: string, init?: RequestInit) => {
         if (url.includes("/models?")) return modelList();
-        if (url.includes("gemini-3.0-flash:")) {
+        if (url.includes("gemini-3.8-flash:")) {
           // Never answers: only our timeout (via the abort signal) ends it.
           return new Promise<Response>((_, reject) =>
             init?.signal?.addEventListener("abort", () =>
@@ -166,22 +173,13 @@ describe("Gemini timeouts", () => {
         return sse("Hello from lite");
       }),
     );
-    const statuses: unknown[] = [];
-    const provider = new GeminiProvider("key", "gemini-3.0-flash", noWait, "Gemini 3 Flash", {
-      idle: 20,
-      total: 1000,
+    const p = new GeminiProvider({
+      apiKey: "key",
+      model: "gemini-3.8-flash",
+      sleep: noWait,
+      timeouts: { idle: 20, total: 1000 },
     });
-    const result = await provider.chat({
-      system: "S",
-      messages: [{ role: "user", text: "hi" }],
-      onStatus: (s) => statuses.push(s),
-    });
-    expect(result.text).toBe("Hello from lite");
-    expect(statuses[0]).toEqual({
-      type: "switching",
-      from: "Gemini 3 Flash",
-      to: "GEMINI-3.0-FLASH-LITE",
-    });
+    expect((await ask(p)).text).toBe("Hello from lite");
   });
 
   it("processes a last event that has no trailing blank line", async () => {
@@ -192,7 +190,24 @@ describe("Gemini timeouts", () => {
         return new Response(`data: ${JSON.stringify(event)}`, { status: 200 });
       }),
     );
-    const result = await ask(new GeminiProvider("key", "gemini-3.0-flash", noWait));
-    expect(result.text).toBe("end");
+    expect((await ask(provider())).text).toBe("end");
+  });
+});
+
+describe("pickFallbackModels", () => {
+  const m = (id: string) => ({ id, label: id });
+  it("prefers other stable Flash models and skips Pro/experimental", () => {
+    const models = [
+      "gemini-3.8-flash",
+      "gemini-3-flash-preview",
+      "gemini-3.5-flash-lite",
+      "gemini-4-hydrogen",
+      "gemini-3.6-flash",
+      "gemini-2.0-flash-exp",
+    ].map(m);
+    expect(pickFallbackModels(models, "gemini-3.8-flash").map((x) => x.id)).toEqual([
+      "gemini-3.5-flash-lite",
+      "gemini-3.6-flash",
+    ]); // input order is kept: listGeminiModels already sorts newest first
   });
 });
