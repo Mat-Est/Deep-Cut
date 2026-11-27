@@ -58,7 +58,7 @@ export function clearConnection(storage: KeyValueStorage): void {
   storage.remove(STORAGE_KEY);
 }
 
-/** Show "AIzaSyB…a1B2" instead of the full key. */
+/** Show only the start and end of the key, e.g. "AQ.Ab8R…a1B2". */
 export function maskKey(key: string): string {
   return key.length <= 12 ? "••••" : `${key.slice(0, 7)}…${key.slice(-4)}`;
 }
