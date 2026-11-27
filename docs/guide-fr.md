@@ -1,4 +1,4 @@
-# Guide utilisateur de Deep Cut (v0.3)
+# Guide utilisateur de Deep Cut (v0.4)
 
 Deep Cut ajoute un assistant IA de découverte musicale dans l'application Spotify pour
 ordinateur. Ce guide explique comment l'installer, le connecter gratuitement et s'en servir,
@@ -103,6 +103,10 @@ Une **orbe ✨** apparaît en haut à gauche de Spotify, à côté des flèches 
 Deep Cut choisit automatiquement le meilleur modèle Gemini « Flash » disponible avec ta clé. Le
 modèle et le début de ta clé s'affichent en bas du panneau.
 
+- **Modèle** (menu en bas du panneau) : change de modèle quand tu veux, sans perdre la
+  conversation. Les modèles « Flash » sont rapides et ont les limites gratuites les plus
+  larges ; les modèles « Pro » sont plus poussés mais ont en général des limites gratuites
+  plus basses.
 - **Nouvelle conversation** efface la discussion en cours.
 - **Déconnecter mon IA** (deux clics pour confirmer) efface ta clé de l'ordinateur.
 
@@ -148,8 +152,15 @@ Oui. La clé créée sur Google AI Studio utilise **l'offre gratuite de l'API Ge
 - en contrepartie, **Google peut utiliser tes messages** pour améliorer ses produits (et ils
   peuvent être relus par des humains) : n'y écris pas d'informations personnelles.
 
-Les abonnements (Google AI Pro, Claude Pro ou Max) ne s'appliquent pas aux applications
-externes comme Deep Cut, et ne sont pas nécessaires.
+Les abonnements (Google AI Pro, ChatGPT Plus, Claude Pro ou Max) ne s'appliquent pas aux
+applications externes comme Deep Cut, et ne sont pas nécessaires. Les API d'OpenAI (ChatGPT) et
+d'Anthropic (Claude) sont payantes à l'usage ; Gemini est la seule option gratuite intégrée pour
+l'instant.
+
+**« Les serveurs de l'IA sont saturés »** : sur l'offre gratuite, Google est parfois débordé.
+Deep Cut réessaie alors tout seul, puis passe sur un autre modèle Flash ; une petite note sous
+la réponse indique quel modèle a répondu. Si le message s'affiche quand même, attends une
+minute ou choisis un autre modèle dans le menu **Modèle**.
 
 Les conditions exactes (limites, pays) peuvent évoluer : la page « Pricing » de la
 documentation de l'API Gemini fait foi.
@@ -165,6 +176,7 @@ documentation de l'API Gemini fait foi.
 | L'orbe n'apparaît pas                               | Vérifie `spicetify config extensions` (doit lister `deep-cut.js`) puis `spicetify apply` |
 | « Clé API refusée »                                 | Recopie la clé en entier depuis AI Studio                                                |
 | « Limite de requêtes atteinte »                     | Limite gratuite : attends quelques minutes, ou le lendemain                              |
+| « Les serveurs de l'IA sont saturés »               | Google est débordé : attends une minute ou change de modèle (menu **Modèle**)            |
 | « Impossible de joindre le service d'IA »           | Vérifie ta connexion internet                                                            |
 
 Pour un problème plus précis, ouvre la console de Spotify et regarde les lignes rouges qui

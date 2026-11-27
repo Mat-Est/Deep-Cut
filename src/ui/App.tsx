@@ -3,12 +3,19 @@
  * then the chat. Also owns "New conversation" and "Disconnect my AI".
  */
 import React, { useEffect, useState } from "react";
-import { type Connection, clearConnection, loadConnection, maskKey } from "../auth/connection";
+import {
+  type Connection,
+  clearConnection,
+  loadConnection,
+  maskKey,
+  saveConnection,
+} from "../auth/connection";
 import { t } from "../i18n";
 import { storage } from "../spotify/spicetify";
 import { Chat } from "./Chat";
 import { ConnectPanel } from "./ConnectPanel";
 import { Drawer } from "./Drawer";
+import { ModelPicker } from "./ModelPicker";
 import type { DrawerStore } from "./drawerState";
 
 export function App({ store }: { store: DrawerStore }) {
@@ -33,11 +40,18 @@ export function App({ store }: { store: DrawerStore }) {
     setConfirming(false);
   };
 
+  // Switching model keeps the conversation: Chat just gets a new provider.
+  const changeModel = (next: Connection) => {
+    saveConnection(storage, next);
+    setConnection(next);
+  };
+
   const footer = connection && (
     <div className="dc-settings">
-      <p className="dc-muted dc-small">
-        {t("settings.connectedTo", { model: connection.modelLabel })} · {maskKey(connection.apiKey)}
-      </p>
+      <div className="dc-row dc-small">
+        <ModelPicker connection={connection} onChange={changeModel} />
+        <span className="dc-muted">· {maskKey(connection.apiKey)}</span>
+      </div>
       <div className="dc-row">
         <button
           type="button"

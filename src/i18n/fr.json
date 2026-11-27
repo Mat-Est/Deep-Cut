@@ -33,14 +33,13 @@
   "chat.stopped": "(arrêté)",
   "chat.you": "Toi",
   "chat.clear": "Nouvelle conversation",
-  "settings.connectedTo": "Connecté : {model}",
   "settings.disconnect": "Déconnecter mon IA",
   "settings.disconnectConfirm": "Confirmer la déconnexion ?",
   "error.auth": "Clé API refusée. Vérifie qu'elle est complète et toujours active.",
   "error.permission": "Cette clé n'a pas accès à ce service. {detail}",
   "error.credits": "Plus de crédits sur ton compte Anthropic. Ajoute des crédits sur platform.claude.com.",
   "error.rate_limit": "Limite de requêtes atteinte. Attends un peu (ou reviens demain si c'est la limite gratuite du jour) et réessaie.",
-  "error.overloaded": "Le service d'IA est surchargé en ce moment. Réessaie dans quelques instants.",
+  "error.overloaded": "Les serveurs de l'IA sont saturés en ce moment, même après plusieurs essais. Réessaie dans une minute, ou choisis un autre modèle en bas du panneau.",
   "error.network": "Impossible de joindre le service d'IA. Vérifie ta connexion internet.",
   "error.refusal": "L'IA a préféré ne pas répondre à cette demande.",
   "error.not_found": "Ce modèle n'est pas disponible avec cette clé.",
@@ -55,5 +54,8 @@
   "connect.gemini.submit": "Connecter",
   "connect.gemini.free": "Gratuit avec une limite de requêtes par jour. Sur l'offre gratuite, Google peut utiliser tes conversations pour améliorer ses produits.",
   "connect.gemini.noModel": "Aucun modèle Gemini disponible avec cette clé.",
-  "connect.advanced": "⚙️ Options avancées : j'ai déjà une clé API Claude (payante)"
+  "connect.advanced": "⚙️ Options avancées : j'ai déjà une clé API Claude (payante)",
+  "chat.fallback": "Réponse de {model} : ton modèle habituel était surchargé ou à sa limite.",
+  "settings.model": "Modèle :",
+  "settings.modelHint": "Les modèles « Pro » ont en général des limites gratuites plus basses que « Flash »."
 }

@@ -66,13 +66,13 @@ export function Chat({ connection }: { connection: Connection }) {
           setStreaming(partial);
         },
       });
+      const notes = [
+        reply.fallbackModel ? t("chat.fallback", { model: reply.fallbackModel }) : "",
+        reply.truncated ? t("chat.truncated") : "",
+      ].filter(Boolean);
       setMessages((prev) => [
         ...prev,
-        {
-          role: "assistant",
-          text: reply.text,
-          ...(reply.truncated ? { note: t("chat.truncated") } : {}),
-        },
+        { role: "assistant", text: reply.text, ...(notes.length ? { note: notes.join(" ") } : {}) },
       ]);
     } catch (e) {
       if (e instanceof ProviderError && e.code === "aborted") {

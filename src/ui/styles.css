@@ -337,6 +337,24 @@
   max-height: 120px;
 }
 
+.dc-model-picker {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  min-width: 0;
+}
+
+.dc-select {
+  min-width: 0;
+  max-width: 220px;
+  padding: 3px 6px;
+  border: 1px solid var(--dc-border);
+  border-radius: 6px;
+  background: var(--dc-surface);
+  color: var(--dc-text);
+  font: inherit;
+}
+
 .dc-settings {
   display: flex;
   flex-direction: column;

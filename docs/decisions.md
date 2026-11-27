@@ -2,6 +2,15 @@
 
 A short log of the choices that shaped Deep Cut, and why. Newest first.
 
+## D10 — Retry, then fall back to another model (2026-11-27)
+
+Gemini's free tier regularly answers `503 The model is overloaded`. Rather than failing at once,
+the Gemini adapter retries the same model twice with backoff and jitter, then tries up to two
+other Flash models (each has its own capacity and free quota; a `429` skips the retries and goes
+straight to another model). Retrying stops as soon as any text has been streamed, so the user
+never sees an answer twice. Paid alternatives (OpenAI API, Gemini paid tier) were rejected:
+the project must stay free for its users. Covered by `tests/geminiRetry.test.ts`.
+
 ## D9 — Gemini's free tier as the default AI (2026-11-27)
 
 Consumer subscriptions (Claude Pro/Max, Google AI Pro) don't cover third-party apps, and the

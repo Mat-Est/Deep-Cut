@@ -23,7 +23,7 @@ export async function ask(
   history: readonly ChatMessage[],
   question: string,
   { system, onText, signal }: SendOptions,
-): Promise<ChatMessage & { truncated: boolean }> {
+): Promise<ChatMessage & { truncated: boolean; fallbackModel?: string }> {
   const messages = [...history, { role: "user" as const, text: question }].slice(
     -MAX_HISTORY_MESSAGES,
   );
@@ -36,5 +36,10 @@ export async function ask(
     ...(onText ? { onText } : {}),
     ...(signal ? { signal } : {}),
   });
-  return { role: "assistant", text: result.text, truncated: result.truncated };
+  return {
+    role: "assistant",
+    text: result.text,
+    truncated: result.truncated,
+    ...(result.fallbackModel ? { fallbackModel: result.fallbackModel } : {}),
+  };
 }

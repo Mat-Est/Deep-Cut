@@ -122,19 +122,123 @@ export async function listGeminiModels(
   return filterChatModels(data.models ?? []);
 }
 
+/**
+ * Fallback candidates when the chosen model is overloaded or out of quota:
+ * other Flash models (each has its own free quota), stable ones first.
+ */
+export function pickFallbackModels(
+  models: readonly GeminiModel[],
+  current: string,
+  max = 2,
+): GeminiModel[] {
+  const flash = models.filter(
+    (m) => m.id !== current && m.id.includes("flash") && !m.id.includes("exp"),
+  );
+  const isStable = (m: GeminiModel) => /^gemini-\d+(\.\d+)?-flash(-lite)?$/.test(m.id);
+  return [...flash.filter(isStable), ...flash.filter((m) => !isStable(m))].slice(0, max);
+}
+
+/**
+ * Waits before retrying an overloaded model (1 s, then 3 s, with a little
+ * randomness so many clients don't retry at the same instant).
+ */
+const RETRY_DELAYS_MS = [1000, 3000];
+
+export type Sleep = (ms: number, signal?: AbortSignal) => Promise<void>;
+
+const defaultSleep: Sleep = (ms, signal) =>
+  new Promise((resolve, reject) => {
+    if (signal?.aborted) return reject(new ProviderError("aborted", ""));
+    const timer = setTimeout(resolve, ms * (0.8 + Math.random() * 0.4));
+    signal?.addEventListener(
+      "abort",
+      () => {
+        clearTimeout(timer);
+        reject(new ProviderError("aborted", ""));
+      },
+      { once: true },
+    );
+  });
+
+/** Google's servers are busy: worth retrying the same model. */
+const isOverloaded = (e: unknown) => e instanceof ProviderError && e.code === "overloaded";
+/** Worth trying another model (its own capacity and its own free quota). */
+const tryAnotherModel = (e: unknown) =>
+  e instanceof ProviderError && (e.code === "overloaded" || e.code === "rate_limit");
+
 export class GeminiProvider implements LLMProvider {
   readonly id = "gemini";
+  private modelList: Promise<GeminiModel[]> | null = null;
 
   constructor(
     private readonly apiKey: string,
     private readonly model: string,
+    private readonly sleep: Sleep = defaultSleep,
   ) {}
 
   async verify(signal?: AbortSignal): Promise<void> {
     await listGeminiModels(this.apiKey, signal);
   }
 
-  async chat({ system, messages, onText, signal }: ChatRequest): Promise<ChatResult> {
+  /**
+   * 1. Ask the chosen model, retrying twice if Google says it is overloaded.
+   * 2. Still overloaded (or out of free quota)? Ask up to 2 other Flash models.
+   * Retries only happen before any text was shown, so answers never repeat.
+   */
+  async chat(request: ChatRequest): Promise<ChatResult> {
+    // Shared by every attempt: once text has been shown, we must not ask
+    // again (same or other model), or the user would see it twice.
+    const progress = { streamed: false };
+    const canRetryElsewhere = (error: unknown) =>
+      tryAnotherModel(error) && !progress.streamed && !request.signal?.aborted;
+
+    let lastError: unknown;
+    try {
+      return await this.askWithRetries(this.model, request, progress);
+    } catch (error) {
+      if (!canRetryElsewhere(error)) throw error;
+      lastError = error;
+    }
+
+    for (const fallback of await this.fallbacks()) {
+      try {
+        const result = await this.askWithRetries(fallback.id, request, progress);
+        return { ...result, fallbackModel: fallback.label };
+      } catch (error) {
+        if (!canRetryElsewhere(error)) throw error;
+        lastError = error;
+      }
+    }
+    throw lastError;
+  }
+
+  private async fallbacks(): Promise<GeminiModel[]> {
+    // The model list is fetched once (free call) and only when needed.
+    this.modelList ??= listGeminiModels(this.apiKey).catch(() => []);
+    return pickFallbackModels(await this.modelList, this.model);
+  }
+
+  private async askWithRetries(
+    model: string,
+    request: ChatRequest,
+    progress: { streamed: boolean },
+  ): Promise<ChatResult> {
+    for (let attempt = 0; ; attempt++) {
+      try {
+        return await this.streamOnce(model, request, progress);
+      } catch (error) {
+        const delay = RETRY_DELAYS_MS[attempt];
+        if (!isOverloaded(error) || progress.streamed || delay === undefined) throw error;
+        await this.sleep(delay, request.signal);
+      }
+    }
+  }
+
+  private async streamOnce(
+    model: string,
+    { system, messages, onText, signal }: ChatRequest,
+    progress: { streamed: boolean },
+  ): Promise<ChatResult> {
     const body = {
       systemInstruction: { parts: [{ text: system }] },
       // Gemini calls the assistant role "model".
@@ -146,7 +250,7 @@ export class GeminiProvider implements LLMProvider {
     };
 
     const response = await request(
-      `${BASE_URL}/models/${encodeURIComponent(this.model)}:streamGenerateContent?alt=sse`,
+      `${BASE_URL}/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`,
       this.apiKey,
       {
         method: "POST",
@@ -162,7 +266,7 @@ export class GeminiProvider implements LLMProvider {
     let buffer = "";
     let text = "";
     let finishReason: string | undefined;
-    let model = this.model;
+    let servedBy = model;
 
     try {
       for (;;) {
@@ -175,12 +279,13 @@ export class GeminiProvider implements LLMProvider {
           const chunk = JSON.parse(data) as StreamChunk;
           if (chunk.error) throw toGeminiError(chunk.error.code ?? 500, chunk);
           if (chunk.promptFeedback?.blockReason) throw new ProviderError("refusal", "");
-          if (chunk.modelVersion) model = chunk.modelVersion;
+          if (chunk.modelVersion) servedBy = chunk.modelVersion;
           const candidate = chunk.candidates?.[0];
           for (const part of candidate?.content?.parts ?? []) {
             // Skip the model's internal "thoughts" if any are returned.
             if (part.text && !part.thought) {
               text += part.text;
+              progress.streamed = true;
               onText?.(part.text);
             }
           }
@@ -194,7 +299,7 @@ export class GeminiProvider implements LLMProvider {
     if (finishReason && BLOCKED.has(finishReason) && !text) {
       throw new ProviderError("refusal", "");
     }
-    return { text, truncated: finishReason === "MAX_TOKENS", model };
+    return { text, truncated: finishReason === "MAX_TOKENS", model: servedBy };
   }
 }
 

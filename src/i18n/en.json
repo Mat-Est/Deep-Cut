@@ -33,14 +33,13 @@
   "chat.stopped": "(stopped)",
   "chat.you": "You",
   "chat.clear": "New conversation",
-  "settings.connectedTo": "Connected: {model}",
   "settings.disconnect": "Disconnect my AI",
   "settings.disconnectConfirm": "Confirm disconnect?",
   "error.auth": "API key rejected. Check that it is complete and still active.",
   "error.permission": "This key can't use this service. {detail}",
   "error.credits": "No credits left on your Anthropic account. Add credits on platform.claude.com.",
   "error.rate_limit": "Request limit reached. Wait a bit (or come back tomorrow if it's the free daily limit) and try again.",
-  "error.overloaded": "The AI service is overloaded right now. Try again in a moment.",
+  "error.overloaded": "The AI servers are saturated right now, even after several tries. Try again in a minute, or pick another model at the bottom of the panel.",
   "error.network": "Can't reach the AI service. Check your internet connection.",
   "error.refusal": "The AI chose not to answer this request.",
   "error.not_found": "This model isn't available with this key.",
@@ -55,5 +54,8 @@
   "connect.gemini.submit": "Connect",
   "connect.gemini.free": "Free with a daily request limit. On the free tier, Google may use your conversations to improve its products.",
   "connect.gemini.noModel": "No Gemini model is available with this key.",
-  "connect.advanced": "⚙️ Advanced: I already have a (paid) Claude API key"
+  "connect.advanced": "⚙️ Advanced: I already have a (paid) Claude API key",
+  "chat.fallback": "Answered by {model}: your usual model was overloaded or at its limit.",
+  "settings.model": "Model:",
+  "settings.modelHint": "\"Pro\" models usually have lower free limits than \"Flash\"."
 }

@@ -6,6 +6,21 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-11-27
+
+### Added
+
+- Automatic recovery when Gemini is saturated: the same model is retried twice (1 s, then 3 s,
+  with jitter), then up to two other Flash models are tried, each with its own free quota. A
+  small note says which model answered. Nothing is retried once text has been shown, so
+  answers are never duplicated.
+- "Model" drop-down in the drawer footer (lists the models your key can use; e.g. try a Pro
+  model). Switching keeps the conversation.
+
+### Changed
+
+- Clearer "servers saturated" message, pointing to the model drop-down.
+
 ## [0.3.1] - 2026-11-27
 
 ### Fixed

@@ -25,6 +25,11 @@ export interface ChatResult {
   truncated: boolean;
   /** Model that actually answered (can differ after a safety fallback). */
   model: string;
+  /**
+   * Set when the chosen model was unavailable (overloaded, out of quota) and
+   * another one answered instead: its human-readable name.
+   */
+  fallbackModel?: string;
 }
 
 export interface LLMProvider {

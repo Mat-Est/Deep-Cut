@@ -5,7 +5,7 @@
 > a genre, and get the answer right next to your music.
 
 [![CI](https://github.com/Mat-Est/Deep-Cut/actions/workflows/ci.yml/badge.svg)](https://github.com/Mat-Est/Deep-Cut/actions/workflows/ci.yml)
-![Version](https://img.shields.io/badge/version-0.3-blue)
+![Version](https://img.shields.io/badge/version-0.4-blue)
 ![Status](https://img.shields.io/badge/status-early%20development-orange)
 ![License](https://img.shields.io/badge/license-MIT-blue)
 
@@ -15,7 +15,7 @@ _A **deep cut** is a lesser-known track by an artist. Deep Cut is about personal
 
 🇫🇷 **Guide utilisateur en français : [docs/guide-fr.md](docs/guide-fr.md)**
 
-## What works today (v0.3)
+## What works today (v0.4)
 
 - ✨ **An orb in Spotify's top bar** that opens a side panel, placed between the top bar and the
   player bar.
@@ -24,6 +24,9 @@ _A **deep cut** is a lesser-known track by an artist. Deep Cut is about personal
   stable Flash model. A paid Claude API key is available under "Advanced options".
 - 💬 **Chat about music** with streamed answers, a Stop button, suggestions, "New conversation"
   and clear error messages (invalid key, daily limit reached, offline…).
+- 🔁 **Resilient on the free tier**: if Gemini is saturated, Deep Cut retries, then switches to
+  another Flash model and tells you which one answered. A **Model** drop-down lets you switch
+  model yourself.
 - 🌍 French interface by default, English included.
 
 ### Things you can ask
@@ -76,7 +79,9 @@ billed, as long as you don't enable billing on your Google project. Any Google a
 consumer subscriptions (Google AI Pro, Claude Pro/Max) don't apply to third-party apps. On the
 free tier, Google may use prompts to improve its products.
 
-Claude (advanced option) needs an Anthropic API key, billed per use.
+Claude (advanced option) needs an Anthropic API key, billed per use. A ChatGPT subscription
+can't be used either: OpenAI's API is paid ("Sign in with ChatGPT" is on the roadmap, to be
+checked against OpenAI's terms).
 
 ## Architecture
 
@@ -214,7 +219,7 @@ with Spicetify is not officially supported by Spotify; use at your own risk.
 ordinateur (via Spicetify). Un clic sur l'orbe ✨ ouvre un panneau où tu discutes musique avec
 une IA.
 
-**Aujourd'hui (v0.3)** : connexion gratuite à Gemini (clé Google AI Studio, sans carte
+**Aujourd'hui (v0.4)** : connexion gratuite à Gemini (clé Google AI Studio, sans carte
 bancaire) ou à Claude (clé payante, options avancées), et chat en direct pour découvrir des
 artistes, des deep cuts, des genres, ou préparer une liste de titres.
 
