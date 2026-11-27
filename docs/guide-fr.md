@@ -1,0 +1,205 @@
+# Guide utilisateur de Deep Cut (v0.3)
+
+Deep Cut ajoute un assistant IA de découverte musicale dans l'application Spotify pour
+ordinateur. Ce guide explique comment l'installer, le connecter gratuitement et s'en servir,
+sans connaissances techniques.
+
+- [1. Ce dont tu as besoin](#1-ce-dont-tu-as-besoin)
+- [2. Installer Spicetify](#2-installer-spicetify)
+- [3. Installer Deep Cut](#3-installer-deep-cut)
+- [4. Connecter l'IA (gratuit)](#4-connecter-lia-gratuit)
+- [5. Ce que tu peux demander](#5-ce-que-tu-peux-demander)
+- [6. C'est vraiment gratuit ?](#6-cest-vraiment-gratuit-)
+- [7. Dépannage](#7-dépannage)
+- [8. Mettre à jour ou désinstaller](#8-mettre-à-jour-ou-désinstaller)
+
+> Les commandes ci-dessous sont pour **Windows (PowerShell)**. Sur Mac ou Linux, utilise le
+> Terminal ; seule l'installation de Spicetify change (voir l'étape 2).
+
+## 1. Ce dont tu as besoin
+
+- **Spotify pour ordinateur**, téléchargé depuis spotify.com (de préférence pas la version du
+  Microsoft Store). Ouvre-le et connecte-toi au moins une minute avant de commencer.
+- **Node.js** version 22 ou plus récente : sur [nodejs.org](https://nodejs.org), télécharge la
+  version « LTS » et installe-la avec les options par défaut.
+- **Un compte Google** (un compte gratuit suffit) pour la clé Gemini.
+
+Pour vérifier Node.js, ouvre PowerShell (touche Windows, tape « PowerShell ») :
+
+```powershell
+node -v
+```
+
+Un numéro `v22…` ou plus récent doit s'afficher.
+
+## 2. Installer Spicetify
+
+Ferme Spotify. Dans PowerShell (pas en administrateur) :
+
+```powershell
+iwr -useb https://raw.githubusercontent.com/spicetify/cli/main/install.ps1 | iex
+```
+
+Sur Mac ou Linux :
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/spicetify/cli/main/install.sh | sh
+```
+
+Si l'installateur propose d'installer aussi le Marketplace, réponds oui. Ferme puis rouvre le
+terminal et vérifie :
+
+```powershell
+spicetify -v
+```
+
+## 3. Installer Deep Cut
+
+1. Sur [github.com/Mat-Est/Deep-Cut](https://github.com/Mat-Est/Deep-Cut), clique sur le bouton
+   vert **Code** puis **Download ZIP**.
+2. Dézippe le fichier, par exemple dans `Documents\Deep-Cut-main`.
+3. Dans PowerShell, va dans ce dossier :
+
+```powershell
+cd "$HOME\Documents\Deep-Cut-main"
+```
+
+4. Installe les outils du projet (environ une minute) :
+
+```powershell
+npm install
+```
+
+5. Construis Deep Cut et copie-le dans Spicetify :
+
+```powershell
+npm run install-local
+```
+
+Le message doit se terminer par `[install] Copied to ...`.
+
+6. Active l'extension :
+
+```powershell
+spicetify config extensions deep-cut.js
+```
+
+7. Applique les changements (Spotify redémarre tout seul) :
+
+```powershell
+spicetify apply
+```
+
+Une **orbe ✨** apparaît en haut à gauche de Spotify, à côté des flèches ← →.
+
+## 4. Connecter l'IA (gratuit)
+
+1. Clique sur l'orbe ✨ : le panneau Deep Cut s'ouvre à droite.
+2. Clique sur **« Ouvrir aistudio.google.com »** et connecte-toi avec ton compte Google.
+3. Clique sur **« Create API key »** et copie la clé affichée. Son début peut varier (`AQ.…`,
+   `AIza…`), c'est normal.
+4. Colle-la dans le panneau et clique sur **Connecter**.
+
+Deep Cut choisit automatiquement le meilleur modèle Gemini « Flash » disponible avec ta clé. Le
+modèle et le début de ta clé s'affichent en bas du panneau.
+
+- **Nouvelle conversation** efface la discussion en cours.
+- **Déconnecter mon IA** (deux clics pour confirmer) efface ta clé de l'ordinateur.
+
+> Tu as une clé API Claude (payante) ? Elle se configure dans **⚙️ Options avancées**.
+
+## 5. Ce que tu peux demander
+
+Écris ta question en bas du panneau puis appuie sur **Entrée** (Maj+Entrée pour aller à la
+ligne). La réponse s'affiche en direct ; le bouton **Stop** l'arrête.
+
+**Exemples qui marchent bien :**
+
+| Envie                     | Exemple                                                                              |
+| ------------------------- | ------------------------------------------------------------------------------------ |
+| Découvrir selon tes goûts | « J'adore Radiohead et Massive Attack, fais-moi découvrir 10 artistes moins connus » |
+| Des deep cuts             | « Quels sont les meilleurs morceaux méconnus de Fleetwood Mac ? »                    |
+| Explorer un genre         | « Explique-moi le shoegaze avec 3 albums pour commencer »                            |
+| Une ambiance              | « 15 titres chill pour travailler, sans rap, plutôt années 90 »                      |
+| Comprendre                | « Quelle différence entre la house et la techno ? »                                  |
+| Comparer                  | « Qu'ont en commun Daft Punk et Justice ? »                                          |
+| Continuer                 | « Encore 5 comme le deuxième », « Moins connus s'il te plaît »                       |
+
+Deep Cut se souvient des 20 derniers messages de la conversation.
+
+**Ce qu'il ne sait pas encore faire :**
+
+- **Voir tes écoutes** (tops, historique, titre en cours) : décris-lui tes goûts. _Prévu : M1._
+- **Garantir que chaque titre existe** : l'IA peut parfois se tromper de titre.
+  _Vérification automatique prévue : M3._
+- **Agir dans Spotify** (créer une playlist, remplir la file d'attente) : il te donne une
+  liste que tu cherches toi-même. _Prévu : M4._
+- **Garder la conversation** après un redémarrage de Spotify.
+
+## 6. C'est vraiment gratuit ?
+
+Oui. La clé créée sur Google AI Studio utilise **l'offre gratuite de l'API Gemini** :
+
+- **pas de carte bancaire**, et un simple compte Google suffit ;
+- un **nombre de requêtes limité par jour**. Quand la limite est atteinte, Deep Cut affiche
+  « Limite de requêtes atteinte » : rien n'est facturé, il suffit d'attendre ;
+- tu ne peux être débité que si tu actives toi-même la facturation sur ton projet Google
+  (« Set up billing » / « Upgrade »). Ne clique pas dessus si tu veux rester gratuit ;
+- en contrepartie, **Google peut utiliser tes messages** pour améliorer ses produits (et ils
+  peuvent être relus par des humains) : n'y écris pas d'informations personnelles.
+
+Les abonnements (Google AI Pro, Claude Pro ou Max) ne s'appliquent pas aux applications
+externes comme Deep Cut, et ne sont pas nécessaires.
+
+Les conditions exactes (limites, pays) peuvent évoluer : la page « Pricing » de la
+documentation de l'API Gemini fait foi.
+
+## 7. Dépannage
+
+| Problème                                            | Solution                                                                                 |
+| --------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Spicetify (et l'orbe) ont disparu                   | Spotify s'est mis à jour : ferme-le et lance `spicetify backup apply`                    |
+| `spicetify apply` parle de « backup » ou de version | `spicetify backup apply`, sinon `spicetify restore backup apply`                         |
+| Version de Spotify non prise en charge              | `spicetify upgrade`, puis `spicetify backup apply`                                       |
+| `spicetify` ou `npm` « n'est pas reconnu »          | Ferme et rouvre PowerShell ; sinon réinstalle Spicetify ou Node.js                       |
+| L'orbe n'apparaît pas                               | Vérifie `spicetify config extensions` (doit lister `deep-cut.js`) puis `spicetify apply` |
+| « Clé API refusée »                                 | Recopie la clé en entier depuis AI Studio                                                |
+| « Limite de requêtes atteinte »                     | Limite gratuite : attends quelques minutes, ou le lendemain                              |
+| « Impossible de joindre le service d'IA »           | Vérifie ta connexion internet                                                            |
+
+Pour un problème plus précis, ouvre la console de Spotify et regarde les lignes rouges qui
+commencent par `[Deep Cut]` :
+
+```powershell
+spicetify enable-devtools
+```
+
+puis **Ctrl+Shift+I** dans Spotify, onglet **Console**.
+
+## 8. Mettre à jour ou désinstaller
+
+**Mettre à jour** : retélécharge le ZIP depuis GitHub, puis dans le nouveau dossier :
+
+```powershell
+npm install
+```
+
+```powershell
+npm run install-local
+```
+
+```powershell
+spicetify apply
+```
+
+Ta clé reste enregistrée : pas besoin de te reconnecter.
+
+**Désinstaller Deep Cut** :
+
+```powershell
+spicetify config extensions deep-cut.js-
+```
+
+```powershell
+spicetify apply
+```

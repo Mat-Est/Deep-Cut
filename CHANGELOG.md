@@ -6,6 +6,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-11-27
+
+### Fixed
+
+- The connect panel no longer says Gemini keys start with "AIza": newer keys start with "AQ.".
+
+### Documentation
+
+- README rewritten around what works today, what's next, and whether it's free.
+- New French user guide (`docs/guide-fr.md`): install, free Gemini connection, example
+  questions, troubleshooting, update and uninstall.
+
 ## [0.3.0] - 2026-11-27
 
 ### Added
