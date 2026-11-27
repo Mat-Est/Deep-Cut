@@ -1,4 +1,4 @@
-# Guide utilisateur de Deep Cut (v0.6)
+# Guide utilisateur de Deep Cut (v0.7)
 
 Deep Cut ajoute un assistant IA de découverte musicale dans l'application Spotify pour
 ordinateur. Ce guide explique comment l'installer, le connecter gratuitement et s'en servir,
@@ -157,9 +157,25 @@ durée :
 Si un titre proposé par l'IA n'existe pas sur Spotify, il est simplement écarté (la liste
 « Introuvables sur Spotify » te le dit) : Deep Cut ne le remplace jamais par un autre morceau.
 
+**Deep Cut apprend tes goûts.** Il tient un **journal de tes écoutes** : chaque titre écouté
+plus de 30 secondes est noté (sur ton ordinateur uniquement). Il lit aussi ta bibliothèque
+(artistes suivis, albums sauvegardés). À chaque question, l'IA reçoit un petit résumé déjà
+calculé : tes tops, le titre en cours, les artistes que tu connais déjà. Exemples :
+
+- « Fais-moi découvrir 10 artistes que je ne connais pas encore » (ceux de ta bibliothèque et
+  de ton journal sont exclus) ;
+- « Qu'est-ce que j'écoute le plus en ce moment ? » ;
+- « Plus comme ce que j'écoute là ».
+
+Le bouton **📊** en haut du panneau montre tout ce que Deep Cut sait : ton journal, tes tops,
+le nombre d'artistes connus. Le journal commence vide et s'enrichit à mesure que tu écoutes ;
+**Effacer mon journal** le remet à zéro.
+
+> Pourquoi un journal ? Spotify ne donne plus tes « tops » aux extensions (son API répond
+> « trop de requêtes »). Deep Cut les calcule donc lui-même, à partir de ce que tu écoutes.
+
 **Ce qu'il ne sait pas encore faire :**
 
-- **Voir tes écoutes** (tops, historique, titre en cours) : décris-lui tes goûts. _Prévu : M1._
 - **Créer une playlist** : pour l'instant, utilise « Tout ajouter à la file ». _Prévu : M4._
 - **Garder la conversation** après un redémarrage de Spotify.
 

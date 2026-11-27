@@ -2,6 +2,20 @@
 
 A short log of the choices that shaped Deep Cut, and why. Newest first.
 
+## D14 — Deep Cut keeps its own listening journal (2026-11-27)
+
+The original plan read top artists/tracks from Spotify, like harbassan's Statistics app
+(`/v1/me/top` through the Web API). On the user's Spotify 1.3.11 the Web API answers 429 to
+extensions, and no internal GraphQL query exposes "tops" (checked: no `*top*` definitions; the
+platform has `LibraryAPI`, `PlayHistoryAPI`, `RecentlyPlayedAPI`, `PlayerAPI`…). So Deep Cut
+records its own journal from the player's `songchange` / `onplaypause` events (a play counts
+after 30 s of real listening, like Spotify's streams), stores it locally (IndexedDB →
+localStorage → memory) and computes every statistic in pure, tested functions. Spotify's tops
+are still tried once per session and used when available; the library (`LibraryAPI`) provides
+already-known artists from day one. Trade-off: the journal starts empty and grows with use —
+which is also the "data-engineering" track of the roadmap (event collection, storage,
+aggregation), in the browser.
+
 ## D13 — Search Spotify through its internal GraphQL, not the Web API (2026-11-27)
 
 In real use, every `api.spotify.com/v1/search` call made through `Spicetify.CosmosAsync`

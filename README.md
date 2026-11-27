@@ -5,7 +5,7 @@
 > a genre, and get the answer right next to your music.
 
 [![CI](https://github.com/Mat-Est/Deep-Cut/actions/workflows/ci.yml/badge.svg)](https://github.com/Mat-Est/Deep-Cut/actions/workflows/ci.yml)
-![Version](https://img.shields.io/badge/version-0.6-blue)
+![Version](https://img.shields.io/badge/version-0.7-blue)
 ![Status](https://img.shields.io/badge/status-early%20development-orange)
 ![License](https://img.shields.io/badge/license-MIT-blue)
 
@@ -15,7 +15,7 @@ _A **deep cut** is a lesser-known track by an artist. Deep Cut is about personal
 
 🇫🇷 **Guide utilisateur en français : [docs/guide-fr.md](docs/guide-fr.md)**
 
-## What works today (v0.6)
+## What works today (v0.7)
 
 - ✨ **An orb in Spotify's top bar** that opens a side panel, placed between the top bar and the
   player bar.
@@ -34,6 +34,10 @@ _A **deep cut** is a lesser-known track by an artist. Deep Cut is about personal
 - 🔁 **Resilient on free tiers**: a saturated or silent model is skipped at once for another
   one (or for the backup AI), with a note saying who answered. A **Model** drop-down lets you
   switch model yourself.
+- 📊 **It learns your taste**: a local listening journal records every track you play for 30 s
+  or more; Deep Cut computes your top artists and tracks, listening time, diversity and
+  discoveries (code, not AI), reads your library to know which artists you already know, and
+  gives the AI a short pre-computed profile. A **📊 My listening** screen shows it all.
 - 🌍 French interface by default, English included.
 
 ### Things you can ask
@@ -42,17 +46,20 @@ _A **deep cut** is a lesser-known track by an artist. Deep Cut is about personal
 - "What are Fleetwood Mac's best deep cuts?"
 - "Explain shoegaze in 3 sentences, with 3 albums to start with"
 - "15 chill tracks to work to, no rap, mostly 90s"
+- "Help me discover 10 artists I don't know yet" (artists from your library and journal are
+  excluded)
+- "What am I listening to the most right now?", "More like what I'm playing"
 - Follow-ups: "5 more like the second one", "less famous please" (the last 20 messages are
   remembered).
 
 ### Not yet (see the [roadmap](ROADMAP.md))
 
-| Coming                                                    | Milestone |
-| --------------------------------------------------------- | --------- |
-| Reading your listening data (top artists, tracks, genres) | M1        |
-| Creating playlists (with a preview and a confirmation)    | M4        |
-| Charts, OpenRouter and local Ollama                       | M2–M5     |
-| One-click install from the Spicetify Marketplace          | M6        |
+| Coming                                                 | Milestone |
+| ------------------------------------------------------ | --------- |
+| Genres and decades in the stats, charts                | M1/M5     |
+| Creating playlists (with a preview and a confirmation) | M4        |
+| Charts, OpenRouter and local Ollama                    | M2–M5     |
+| One-click install from the Spicetify Marketplace       | M6        |
 
 ## Installation
 
@@ -232,14 +239,14 @@ with Spicetify is not officially supported by Spotify; use at your own risk.
 ordinateur (via Spicetify). Un clic sur l'orbe ✨ ouvre un panneau où tu discutes musique avec
 une IA.
 
-**Aujourd'hui (v0.6)** : connexion gratuite à Gemini (clé Google AI Studio, sans carte
+**Aujourd'hui (v0.7)** : connexion gratuite à Gemini (clé Google AI Studio, sans carte
 bancaire), avec Groq en secours gratuit et ultra-rapide, ou à Claude (clé payante, options
-avancées), et chat en direct pour découvrir des
-artistes, des deep cuts, des genres. Les titres recommandés sont vérifiés dans Spotify et se
-lancent ou s'ajoutent à la file d'un clic.
+avancées). Deep Cut tient un journal de tes écoutes, calcule tes stats, connaît ta bibliothèque
+et s'en sert pour te faire découvrir des artistes que tu ne connais pas encore. Les titres
+recommandés sont vérifiés dans Spotify et se lancent ou s'ajoutent à la file d'un clic.
 
-**Bientôt** : lecture de tes statistiques d'écoute (M1), création de playlists (M4),
-graphiques, installation en un clic depuis le Marketplace (M6).
+**Bientôt** : création de playlists (M4), genres et graphiques (M5), installation en un clic
+depuis le Marketplace (M6).
 
 👉 **Installation pas à pas, exemples de questions et dépannage : [docs/guide-fr.md](docs/guide-fr.md)**
 

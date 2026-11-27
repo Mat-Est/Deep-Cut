@@ -20,10 +20,12 @@ import { ConnectPanel } from "./ConnectPanel";
 import { Drawer } from "./Drawer";
 import type { DrawerStore } from "./drawerState";
 import { ModelPicker } from "./ModelPicker";
+import { StatsPanel } from "./StatsPanel";
 
 export function App({ store }: { store: DrawerStore }) {
   const [connections, setConnections] = useState<Connection[]>(() => loadConnections(storage));
   const [addingBackup, setAddingBackup] = useState(false);
+  const [showStats, setShowStats] = useState(false);
   const [resetSignal, setResetSignal] = useState(0);
   const [confirming, setConfirming] = useState(false);
 
@@ -102,7 +104,9 @@ export function App({ store }: { store: DrawerStore }) {
   );
 
   let body: React.ReactNode;
-  if (!main) {
+  if (showStats) {
+    body = <StatsPanel onBack={() => setShowStats(false)} />;
+  } else if (!main) {
     body = <ConnectPanel onConnected={(c) => update([c])} />;
   } else if (addingBackup) {
     body = (
@@ -121,7 +125,21 @@ export function App({ store }: { store: DrawerStore }) {
   }
 
   return (
-    <Drawer store={store} footer={footer}>
+    <Drawer
+      store={store}
+      footer={showStats ? null : footer}
+      headerActions={
+        <button
+          type="button"
+          className="dc-icon-button"
+          title={t("stats.open")}
+          aria-label={t("stats.open")}
+          onClick={() => setShowStats((v) => !v)}
+        >
+          📊
+        </button>
+      }
+    >
       {body}
     </Drawer>
   );

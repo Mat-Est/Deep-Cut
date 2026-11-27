@@ -4,6 +4,7 @@
  */
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { ask } from "../agent/chat";
+import { gatherProfileText } from "../agent/gatherProfile";
 import { getSystemPrompt } from "../agent/systemPrompt";
 import {
   type TrackSuggestion,
@@ -69,8 +70,10 @@ export function Chat({ connections }: { connections: readonly Connection[] }) {
     let partial = "";
 
     try {
+      // Listening profile computed by code (journal, library, Spotify tops).
+      const profile = await gatherProfileText(getLanguage());
       const reply = await ask(provider, history, text, {
-        system: getSystemPrompt(getLanguage()),
+        system: getSystemPrompt(getLanguage(), profile),
         signal: controller.signal,
         onText: (delta) => {
           partial += delta;

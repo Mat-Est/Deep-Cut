@@ -90,6 +90,14 @@ declare global {
     /** Playback controls (spicetify/cli src/jsHelper/spicetifyWrapper/core.js). */
     namespace Player {
       function playUri(uri: string, context?: unknown, options?: unknown): Promise<void>;
+      /**
+       * Current player state (Spotify's PlayerAPI state). Shape checked in
+       * spicetify/cli player-events.js: `{ item, isPaused, ... }`; typed loosely
+       * and read with fallbacks in nowPlaying.ts.
+       */
+      const data: unknown;
+      /** "songchange" (new track) and "onplaypause" (play/pause) events. */
+      function addEventListener(type: "songchange" | "onplaypause", callback: () => void): void;
     }
 
     /** Silently add tracks to the end of the queue (player-events.js). */

@@ -11,6 +11,7 @@
  */
 import React from "react";
 import { setLanguage, t, toLanguage } from "./i18n";
+import { startJournal } from "./journal";
 import { addTopbarButton, storage } from "./spotify/spicetify";
 import { readDrawerInsets } from "./spotify/layout";
 import { createReactRoot } from "./spotify/react";
@@ -37,6 +38,13 @@ function main(): void {
   setLanguage(toLanguage(storage.get(LANGUAGE_KEY)));
 
   injectStyles(styles);
+
+  // Record listening from now on (local journal, see src/journal/).
+  try {
+    startJournal();
+  } catch (error) {
+    console.error("[Deep Cut] Journal failed to start:", error);
+  }
 
   const container = document.createElement("div");
   container.id = ROOT_ID;

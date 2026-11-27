@@ -17,6 +17,8 @@ interface DrawerProps {
   store: DrawerStore;
   children: React.ReactNode;
   footer?: React.ReactNode;
+  /** Extra buttons next to the close button. */
+  headerActions?: React.ReactNode;
 }
 
 /** Subscribe a component to the drawer store (works with React 17 and 18). */
@@ -26,7 +28,7 @@ function useDrawerOpen(store: DrawerStore): boolean {
   return open;
 }
 
-export function Drawer({ store, children, footer }: DrawerProps) {
+export function Drawer({ store, children, footer, headerActions }: DrawerProps) {
   const open = useDrawerOpen(store);
 
   // Close with the Escape key while the drawer is open.
@@ -47,15 +49,18 @@ export function Drawer({ store, children, footer }: DrawerProps) {
     >
       <header className="dc-drawer__header">
         <h2 className="dc-drawer__title">✨ {t("drawer.title")}</h2>
-        <button
-          type="button"
-          className="dc-icon-button"
-          onClick={store.close}
-          aria-label={t("drawer.close")}
-          title={t("drawer.close")}
-        >
-          ✕
-        </button>
+        <span className="dc-row">
+          {headerActions}
+          <button
+            type="button"
+            className="dc-icon-button"
+            onClick={store.close}
+            aria-label={t("drawer.close")}
+            title={t("drawer.close")}
+          >
+            ✕
+          </button>
+        </span>
       </header>
 
       <div className="dc-drawer__body">{children}</div>

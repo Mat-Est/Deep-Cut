@@ -6,6 +6,25 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-11-27
+
+### Added — M1, data layer
+
+- **Listening journal**: every track played for 30 s or more (pauses excluded; half the length
+  for very short tracks) is recorded from Spotify's player events, locally (IndexedDB, else
+  localStorage, else memory).
+- **Statistics computed by code** (`src/stats/`, pure and tested): top artists and tracks for
+  30 days and since the journal started, listening minutes, diversity (normalized Shannon
+  entropy), share of artists discovered in the period, already-known artists.
+- **Library**: followed artists and saved albums' artists (`LibraryAPI.getContents`), so
+  "discover artists I don't know" really excludes them.
+- **Spotify's own tops** are tried once per session through the Web API (as harbassan's
+  Statistics does) and skipped silently when Spotify answers 429.
+- The AI receives a short, pre-computed listening profile with each question (now playing,
+  tops, known artists) and is told not to recount or invent numbers.
+- **📊 My listening** screen in the drawer: what Deep Cut knows, where it comes from, and a
+  "Clear my journal" button.
+
 ## [0.6.1] - 2026-11-27
 
 ### Fixed
