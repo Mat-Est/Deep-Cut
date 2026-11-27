@@ -5,14 +5,16 @@
  * in a loop that waits until Spicetify is ready). It:
  *   1. picks the interface language,
  *   2. injects our CSS,
- *   3. mounts the React drawer in a <div> at the end of <body>,
- *   4. adds the orb button to the top bar, which opens/closes the drawer.
+ *   3. mounts the React app (drawer) in a <div> at the end of <body>,
+ *   4. adds the orb button to the top bar, which opens/closes the drawer,
+ *   5. keeps the drawer positioned between the top bar and the player bar.
  */
 import React from "react";
 import { setLanguage, t, toLanguage } from "./i18n";
 import { addTopbarButton, storage } from "./spotify/spicetify";
+import { readDrawerInsets } from "./spotify/layout";
 import { createReactRoot } from "./spotify/react";
-import { Drawer } from "./ui/Drawer";
+import { App } from "./ui/App";
 import { drawer } from "./ui/drawerState";
 import orbIcon from "./ui/orb.svg";
 import styles from "./ui/styles.css";
@@ -39,11 +41,27 @@ function main(): void {
   const container = document.createElement("div");
   container.id = ROOT_ID;
   document.body.append(container);
-  createReactRoot(container).render(<Drawer store={drawer} />);
+  createReactRoot(container).render(<App store={drawer} />);
 
   const orb = addTopbarButton(t("orb.tooltip"), orbIcon, drawer.toggle);
   orb.element.classList.add("dc-orb");
-  drawer.subscribe((isOpen) => orb.element.classList.toggle("dc-orb--active", isOpen));
+
+  // Keep the drawer between the top bar and the player bar, so its close
+  // button never sits on top of the window's own buttons.
+  const placeDrawer = () => {
+    const { top, bottom } = readDrawerInsets(orb.element);
+    container.style.setProperty("--dc-top", `${top}px`);
+    container.style.setProperty("--dc-bottom", `${bottom}px`);
+  };
+  placeDrawer();
+  window.addEventListener("resize", () => {
+    if (drawer.isOpen()) placeDrawer();
+  });
+
+  drawer.subscribe((isOpen) => {
+    if (isOpen) placeDrawer();
+    orb.element.classList.toggle("dc-orb--active", isOpen);
+  });
 }
 
 try {

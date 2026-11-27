@@ -13,20 +13,26 @@
   --dc-border: rgba(127, 127, 127, 0.25);
 }
 
+/*
+ * A floating card on the right, between Spotify's top bar (--dc-top) and its
+ * player bar (--dc-bottom), so it never covers the window's own buttons.
+ */
 .dc-drawer {
   position: fixed;
-  top: 0;
-  right: 0;
+  top: var(--dc-top, 72px);
+  bottom: var(--dc-bottom, 8px);
+  right: 8px;
   z-index: 1000;
   display: flex;
   flex-direction: column;
-  width: min(420px, 100vw);
-  height: 100vh;
+  width: min(420px, calc(100vw - 16px));
   background: var(--dc-bg);
   color: var(--dc-text);
-  border-left: 1px solid var(--dc-border);
-  box-shadow: -8px 0 24px rgba(0, 0, 0, 0.35);
-  transform: translateX(100%);
+  border: 1px solid var(--dc-border);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  font-size: 0.875rem;
+  transform: translateX(calc(100% + 16px));
   visibility: hidden;
   transition:
     transform 220ms ease,
@@ -45,31 +51,28 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 16px 20px;
+  padding: 10px 12px 10px 16px;
   border-bottom: 1px solid var(--dc-border);
 }
 
 .dc-drawer__title {
   margin: 0;
-  font-size: 1.25rem;
+  font-size: 1.1rem;
   font-weight: 700;
 }
 
 .dc-drawer__body {
+  display: flex;
   flex: 1;
+  flex-direction: column;
+  min-height: 0;
   overflow-y: auto;
-  padding: 20px;
+  padding: 16px;
 }
 
 .dc-drawer__footer {
-  padding: 12px 20px 16px;
+  padding: 10px 16px 12px;
   border-top: 1px solid var(--dc-border);
-}
-
-.dc-hello {
-  margin: 0 0 8px;
-  font-size: 1.5rem;
-  font-weight: 700;
 }
 
 .dc-muted {
@@ -98,6 +101,237 @@
 .dc-icon-button:focus-visible {
   background: var(--dc-surface);
   color: var(--dc-text);
+}
+
+.dc-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.dc-input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--dc-border);
+  border-radius: 6px;
+  background: var(--dc-surface);
+  color: var(--dc-text);
+  font: inherit;
+}
+
+.dc-input:focus {
+  outline: 2px solid var(--dc-accent);
+  outline-offset: -1px;
+}
+
+.dc-button {
+  padding: 8px 14px;
+  border: 1px solid var(--dc-border);
+  border-radius: 999px;
+  background: var(--dc-surface);
+  color: var(--dc-text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.dc-button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.dc-button--primary {
+  border-color: transparent;
+  background: var(--dc-accent);
+  color: #000;
+}
+
+.dc-button--ghost {
+  background: transparent;
+  font-weight: 400;
+}
+
+.dc-button--danger {
+  border-color: #e91429;
+  color: #ff6b78;
+}
+
+.dc-button.dc-small {
+  padding: 4px 10px;
+}
+
+.dc-link {
+  color: var(--dc-accent);
+  font-weight: 700;
+}
+
+.dc-error {
+  margin: 8px 0;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: rgba(233, 20, 41, 0.15);
+  color: var(--dc-text);
+}
+
+/* Connect panel */
+.dc-connect__title {
+  margin: 0 0 12px;
+  font-size: 1.1rem;
+}
+
+.dc-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+  padding: 14px;
+  border: 1px solid var(--dc-border);
+  border-radius: 8px;
+  background: var(--dc-surface);
+}
+
+.dc-card .dc-input {
+  background: var(--dc-bg);
+}
+
+.dc-card__title {
+  margin: 0;
+  font-weight: 700;
+}
+
+.dc-step {
+  margin: 8px 0 0;
+}
+
+.dc-models {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.dc-model {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 6px 8px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.dc-model--active {
+  border-color: var(--dc-accent);
+}
+
+.dc-model__name {
+  font-weight: 700;
+}
+
+.dc-card .dc-button--primary {
+  margin-top: 8px;
+}
+
+.dc-note {
+  margin-top: 6px;
+}
+
+/* Chat */
+.dc-chat {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  margin: -16px;
+}
+
+.dc-chat__messages {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  overflow-y: auto;
+  padding: 16px;
+}
+
+.dc-chat__empty {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.dc-chip {
+  padding: 6px 12px;
+  border: 1px solid var(--dc-border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--dc-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.dc-chip:hover {
+  border-color: var(--dc-accent);
+}
+
+.dc-msg {
+  max-width: 90%;
+  padding: 8px 12px;
+  border-radius: 12px;
+  line-height: 1.45;
+}
+
+.dc-msg--user {
+  align-self: flex-end;
+  background: var(--dc-accent);
+  color: #000;
+}
+
+.dc-msg--assistant {
+  align-self: flex-start;
+  background: var(--dc-surface);
+}
+
+.dc-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.dc-pulse {
+  margin: 0;
+  animation: dc-fade 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes dc-fade {
+  from {
+    opacity: 0.4;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.dc-chat__input {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+  padding: 10px 16px;
+  border-top: 1px solid var(--dc-border);
+}
+
+.dc-textarea {
+  resize: none;
+  max-height: 120px;
+}
+
+.dc-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 6px;
 }
 
 /* The orb in the top bar: a slow, subtle pulse of the sparkle. */
@@ -129,5 +363,8 @@
   .dc-drawer,
   .dc-drawer--open {
     transition: none;
+  }
+  .dc-pulse {
+    animation: none;
   }
 }

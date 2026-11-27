@@ -1,0 +1,170 @@
+/**
+ * The chat: message list, streamed answer, input box, Stop button.
+ * The conversation lives in memory only (it is not saved).
+ */
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { ask } from "../agent/chat";
+import { getSystemPrompt } from "../agent/systemPrompt";
+import type { Connection } from "../auth/connection";
+import { getLanguage, t } from "../i18n";
+import { AnthropicProvider } from "../providers/anthropic";
+import { type ChatMessage, ProviderError } from "../providers/types";
+import { describeError } from "./errors";
+import { FormattedText } from "./FormattedText";
+
+interface DisplayedMessage extends ChatMessage {
+  note?: string; // "(stopped)", "(answer cut)"...
+}
+
+const SUGGESTIONS = ["chat.suggestion1", "chat.suggestion2", "chat.suggestion3"] as const;
+
+/**
+ * "New conversation" remounts this component (App changes its `key`), which
+ * resets all state and aborts any running request through the cleanup below.
+ */
+export function Chat({ connection }: { connection: Connection }) {
+  const provider = useMemo(
+    () => new AnthropicProvider({ apiKey: connection.apiKey, model: connection.model }),
+    [connection.apiKey, connection.model],
+  );
+
+  const [messages, setMessages] = useState<DisplayedMessage[]>([]);
+  const [draft, setDraft] = useState("");
+  const [streaming, setStreaming] = useState<string | null>(null); // null = idle
+  const [error, setError] = useState<string | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
+  const endRef = useRef<HTMLDivElement | null>(null);
+
+  // Stop any request still running when the chat disappears
+  // (new conversation, disconnect).
+  useEffect(() => () => abortRef.current?.abort(), []);
+
+  // Keep the latest message in view.
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ block: "end" });
+  }, [messages, streaming]);
+
+  const busy = streaming !== null;
+
+  const send = async (question: string) => {
+    const text = question.trim();
+    if (!text || busy) return;
+
+    const history = messages.map(({ role, text: body }) => ({ role, text: body }));
+    setMessages((prev) => [...prev, { role: "user", text }]);
+    setDraft("");
+    setError(null);
+    setStreaming("");
+
+    const controller = new AbortController();
+    abortRef.current = controller;
+    let partial = "";
+
+    try {
+      const reply = await ask(provider, history, text, {
+        system: getSystemPrompt(getLanguage()),
+        signal: controller.signal,
+        onText: (delta) => {
+          partial += delta;
+          setStreaming(partial);
+        },
+      });
+      setMessages((prev) => [
+        ...prev,
+        {
+          role: "assistant",
+          text: reply.text,
+          ...(reply.truncated ? { note: t("chat.truncated") } : {}),
+        },
+      ]);
+    } catch (e) {
+      if (e instanceof ProviderError && e.code === "aborted") {
+        if (partial)
+          setMessages((prev) => [
+            ...prev,
+            { role: "assistant", text: partial, note: t("chat.stopped") },
+          ]);
+      } else {
+        setError(describeError(e));
+      }
+    } finally {
+      if (abortRef.current === controller) abortRef.current = null;
+      setStreaming(null);
+    }
+  };
+
+  const onKeyDown = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    // Enter sends; Shift+Enter inserts a new line.
+    if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+      event.preventDefault();
+      void send(draft);
+    }
+  };
+
+  return (
+    <div className="dc-chat">
+      <div className="dc-chat__messages" aria-live="polite">
+        {messages.length === 0 && !busy && (
+          <div className="dc-chat__empty">
+            <p className="dc-muted">{t("chat.empty")}</p>
+            {SUGGESTIONS.map((key) => (
+              <button key={key} type="button" className="dc-chip" onClick={() => void send(t(key))}>
+                {t(key)}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {messages.map((m, i) => (
+          <div key={i} className={`dc-msg dc-msg--${m.role}`}>
+            <FormattedText text={m.text} />
+            {m.note && <p className="dc-muted dc-small">{m.note}</p>}
+          </div>
+        ))}
+
+        {busy && (
+          <div className="dc-msg dc-msg--assistant">
+            {streaming ? (
+              <FormattedText text={streaming} />
+            ) : (
+              <p className="dc-muted dc-pulse">{t("chat.thinking")}</p>
+            )}
+          </div>
+        )}
+
+        {error && (
+          <p className="dc-error" role="alert">
+            ❌ {error}
+          </p>
+        )}
+        <div ref={endRef} />
+      </div>
+
+      <form
+        className="dc-chat__input"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void send(draft);
+        }}
+      >
+        <textarea
+          className="dc-input dc-textarea"
+          rows={2}
+          placeholder={t("chat.placeholder")}
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          onKeyDown={onKeyDown}
+        />
+        {busy ? (
+          <button type="button" className="dc-button" onClick={() => abortRef.current?.abort()}>
+            {t("chat.stop")}
+          </button>
+        ) : (
+          <button type="submit" className="dc-button dc-button--primary" disabled={!draft.trim()}>
+            {t("chat.send")}
+          </button>
+        )}
+      </form>
+    </div>
+  );
+}

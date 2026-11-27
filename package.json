@@ -1,6 +1,6 @@
 {
   "name": "deep-cut",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "An AI music-discovery agent for Spotify, built as a Spicetify extension.",
   "license": "MIT",
@@ -40,5 +40,8 @@
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.74.0",
     "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0"
   }
 }

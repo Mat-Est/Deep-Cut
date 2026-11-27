@@ -5,6 +5,9 @@
  * still describe `Spicetify.Panel.registerPanel`, but it is no longer in the
  * Spicetify source (checked in v2.46.7 and v3 rc). This drawer only needs
  * React, so it keeps working whatever Spotify does to its right sidebar.
+ *
+ * Its position (below the top bar, above the player bar) comes from CSS
+ * variables set by extension.tsx, see src/spotify/layout.ts.
  */
 import React, { useEffect, useState } from "react";
 import { t } from "../i18n";
@@ -12,6 +15,8 @@ import type { DrawerStore } from "./drawerState";
 
 interface DrawerProps {
   store: DrawerStore;
+  children: React.ReactNode;
+  footer?: React.ReactNode;
 }
 
 /** Subscribe a component to the drawer store (works with React 17 and 18). */
@@ -21,7 +26,7 @@ function useDrawerOpen(store: DrawerStore): boolean {
   return open;
 }
 
-export function Drawer({ store }: DrawerProps) {
+export function Drawer({ store, children, footer }: DrawerProps) {
   const open = useDrawerOpen(store);
 
   // Close with the Escape key while the drawer is open.
@@ -41,7 +46,7 @@ export function Drawer({ store }: DrawerProps) {
       aria-label={t("drawer.title")}
     >
       <header className="dc-drawer__header">
-        <h2 className="dc-drawer__title">{t("drawer.title")}</h2>
+        <h2 className="dc-drawer__title">✨ {t("drawer.title")}</h2>
         <button
           type="button"
           className="dc-icon-button"
@@ -53,14 +58,11 @@ export function Drawer({ store }: DrawerProps) {
         </button>
       </header>
 
-      <div className="dc-drawer__body">
-        <p className="dc-hello">{t("drawer.hello")}</p>
-        <p className="dc-muted">{t("drawer.subtitle")}</p>
-      </div>
+      <div className="dc-drawer__body">{children}</div>
 
       <footer className="dc-drawer__footer">
+        {footer}
         <p className="dc-muted dc-small">{t("drawer.privacy")}</p>
-        <p className="dc-muted dc-small">v{__DEEP_CUT_VERSION__}</p>
       </footer>
     </aside>
   );
