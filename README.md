@@ -118,7 +118,8 @@ spicetify watch -le    # terminal 2
 
 Your listening data is only sent to the AI provider **you** choose, at the moment you ask a
 question. API keys are stored locally in Spotify's storage, never logged, never sent anywhere
-else. (Details will be completed with milestone M2.)
+else than the provider. "Disconnect my AI" erases the key. Note: using Claude requires an
+Anthropic API key (pay-as-you-go credits); a Claude Pro/Max subscription does not cover API use.
 
 ## Known limitations
 

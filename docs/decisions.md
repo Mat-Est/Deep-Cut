@@ -2,6 +2,21 @@
 
 A short log of the choices that shaped Deep Cut, and why. Newest first.
 
+## D8 — Drawer placed between the top bar and the player bar (2026-11-27)
+
+A full-height drawer put its close button right on top of the window's own close button
+(top-right on Windows). The drawer is now a floating card whose top/bottom come from the orb's
+position and Spicetify's stable class names (`Root__top-bar`, `Root__now-playing-bar`), with
+defaults if they disappear (`src/spotify/layout.ts`, unit-tested).
+
+## D7 — Official Anthropic SDK for Claude, despite its size (2026-11-27)
+
+Claude is called through `@anthropic-ai/sdk` (browser mode, `dangerouslyAllowBrowser`). It brings
+typed errors, retries, streaming helpers and the safety-fallback parameters, but it grows the
+bundle from ~8 KB to ~430 KB because its client imports every API resource. Trade-off accepted:
+the file is read once from disk when Spotify starts, and a hand-written `fetch` client would be
+more code to maintain and test. The key is the user's own, stored locally, sent only to Anthropic.
+
 ## D6 — Only `src/spotify/` may touch `Spicetify` (2026-11-27)
 
 Spotify's internal APIs are undocumented and change with client updates. All access to the
