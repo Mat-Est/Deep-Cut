@@ -1,0 +1,43 @@
+# Technical decisions
+
+A short log of the choices that shaped Deep Cut, and why. Newest first.
+
+## D6 — Only `src/spotify/` may touch `Spicetify` (2026-11-27)
+
+Spotify's internal APIs are undocumented and change with client updates. All access to the
+global `Spicetify` object lives in `src/spotify/`, and an ESLint rule (`no-restricted-globals`)
+fails the build if any other file uses it. When Spotify breaks something, there is one folder
+to fix.
+
+## D5 — TypeScript 6.0, not 7.0 (2026-11-27)
+
+TypeScript 7 (the native Go port) is out, but `typescript-eslint` 8 supports `<6.1`. We stay on
+6.0 until the linter catches up.
+
+## D4 — Our own minimal Spicetify typings (2026-11-27)
+
+Spicetify's `globals.d.ts` is LGPL-2.1; Deep Cut is MIT. Instead of vendoring it, we declare
+only the APIs we use in `src/spotify/globals.d.ts`, each checked against the Spicetify docs and
+the `spicetify/cli` source. Side benefit: the file is an explicit inventory of our dependencies
+on Spotify internals.
+
+## D3 — Our own esbuild script instead of spicetify-creator (2026-11-27)
+
+The Spicetify docs still point to `spicetify-creator`, but its last release is from 2023 and it
+bundles esbuild 0.14 (2022). `scripts/build.mjs` reproduces what it does for extensions
+(bundle to one file, map `react`/`react-dom` to `Spicetify.React`/`Spicetify.ReactDOM`, wait
+for Spicetify before running) in about 150 commented lines with a current esbuild.
+
+## D2 — Our own drawer instead of `Spicetify.Panel` (2026-11-27)
+
+The docs describe `Spicetify.Panel.registerPanel` (Spotify's right sidebar), but it is no longer
+in the Spicetify source (checked in `v2.46.7` and `v3.0.0-rc.3`). The Deep Cut drawer is a
+plain React component mounted in its own `<div>`: it needs nothing from Spotify except React.
+
+## D1 — An extension, not a custom app (2026-11-27)
+
+The original plan was a Spicetify _custom app_ (a full page). Reading the Marketplace source
+(`src/logic/FetchRemotes.ts`) shows custom apps are only **listed** ("Custom Apps don't have an
+entry point; they're just listed so they can link out from the card"): installing one needs a
+terminal. Extensions install in one click. Since "no terminal" is a core principle, Deep Cut is
+an **extension**: the top-bar orb opens a side drawer that holds the whole UI.
