@@ -26,7 +26,7 @@
   "chat.stop": "Stop",
   "chat.thinking": "Deep Cut is thinking…",
   "chat.empty": "Tell me what you like to listen to, or ask me for discoveries.",
-  "chat.suggestion1": "Show me some 70s rock deep cuts",
+  "chat.suggestion1": "What are Marilyn Manson's best lesser-known tracks?",
   "chat.suggestion2": "I like Radiohead and Portishead: what should I listen to?",
   "chat.suggestion3": "Explain shoegaze in 3 sentences, with 3 albums to start with",
   "chat.truncated": "(answer cut: too long)",
@@ -62,5 +62,16 @@
   "chat.elapsed": "{seconds} s",
   "chat.slow": "This is taking longer than usual… You can press Stop.",
   "chat.status.retrying": "{model} is saturated, trying again…",
-  "chat.status.switching": "{from} isn't answering, trying {to}…"
+  "chat.status.switching": "{from} isn't answering, trying {to}…",
+  "tracks.preparing": "🎵 Preparing the track list…",
+  "tracks.checking": "🔍 Looking up {count} tracks in Spotify…",
+  "tracks.summary": "{found} track(s) found on Spotify",
+  "tracks.notFound": "Not found on Spotify, so left out: {list}",
+  "tracks.error": "Can't search Spotify right now.",
+  "tracks.play": "Play",
+  "tracks.queue": "Add to queue",
+  "tracks.playAll": "▶ Play all",
+  "tracks.queueAll": "+ Add all to queue",
+  "tracks.queued": "{count} track(s) added to your queue",
+  "tracks.actionError": "Spotify couldn't play this track."
 }

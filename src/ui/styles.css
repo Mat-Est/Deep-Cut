@@ -288,6 +288,7 @@
 }
 
 .dc-msg {
+  box-sizing: border-box;
   max-width: 90%;
   padding: 8px 12px;
   border-radius: 12px;
@@ -322,6 +323,74 @@
   to {
     opacity: 1;
   }
+}
+
+.dc-msg--assistant:has(.dc-tracks) {
+  max-width: 100%;
+  width: 100%;
+}
+
+.dc-tracks {
+  margin-top: 8px;
+}
+
+.dc-tracks__header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.dc-tracks__list {
+  margin: 0 0 6px;
+  padding: 0;
+  list-style: none;
+}
+
+.dc-track {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 4px;
+  border-radius: 6px;
+}
+
+.dc-track:hover {
+  background: var(--dc-bg);
+}
+
+.dc-track__cover {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 4px;
+  background: var(--dc-border);
+  object-fit: cover;
+}
+
+.dc-track__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.dc-track__text > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dc-track__title {
+  font-weight: 700;
+}
+
+.dc-track .dc-icon-button {
+  flex: none;
+  width: 28px;
+  height: 28px;
 }
 
 .dc-chat__input {

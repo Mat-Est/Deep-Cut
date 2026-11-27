@@ -26,7 +26,7 @@
   "chat.stop": "Stop",
   "chat.thinking": "Deep Cut réfléchit…",
   "chat.empty": "Parle-moi de ce que tu aimes écouter, ou demande-moi des découvertes.",
-  "chat.suggestion1": "Fais-moi découvrir des deep cuts de rock des années 70",
+  "chat.suggestion1": "Quels sont les meilleurs morceaux méconnus de Marilyn Manson ?",
   "chat.suggestion2": "J'aime Radiohead et Portishead : qu'est-ce que je devrais écouter ?",
   "chat.suggestion3": "Explique-moi le shoegaze en 3 phrases, avec 3 albums pour commencer",
   "chat.truncated": "(réponse coupée : trop longue)",
@@ -62,5 +62,16 @@
   "chat.elapsed": "{seconds} s",
   "chat.slow": "Ça prend plus de temps que d'habitude… Tu peux appuyer sur Stop.",
   "chat.status.retrying": "{model} est saturé, nouvel essai…",
-  "chat.status.switching": "{from} ne répond pas, j'essaie {to}…"
+  "chat.status.switching": "{from} ne répond pas, j'essaie {to}…",
+  "tracks.preparing": "🎵 Je prépare la liste de titres…",
+  "tracks.checking": "🔍 Recherche de {count} titres dans Spotify…",
+  "tracks.summary": "{found} titre(s) trouvé(s) sur Spotify",
+  "tracks.notFound": "Introuvables sur Spotify, donc écartés : {list}",
+  "tracks.error": "Impossible de chercher dans Spotify pour le moment.",
+  "tracks.play": "Écouter",
+  "tracks.queue": "Ajouter à la file d'attente",
+  "tracks.playAll": "▶ Tout écouter",
+  "tracks.queueAll": "+ Tout ajouter à la file",
+  "tracks.queued": "{count} titre(s) ajouté(s) à ta file d'attente",
+  "tracks.actionError": "Spotify n'a pas pu lancer ce titre."
 }

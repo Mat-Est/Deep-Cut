@@ -59,6 +59,23 @@ declare global {
       function getLocale(): string;
     }
 
+    /**
+     * Spotify's internal HTTP client. Requests to https://api.spotify.com/v1/...
+     * are sent with the user's own session token (no developer app needed).
+     * Used the same way by harbassan/spicetify-apps (Statistics).
+     */
+    namespace CosmosAsync {
+      function get(url: string, body?: unknown, headers?: Record<string, string>): Promise<unknown>;
+    }
+
+    /** Playback controls (spicetify/cli src/jsHelper/spicetifyWrapper/core.js). */
+    namespace Player {
+      function playUri(uri: string, context?: unknown, options?: unknown): Promise<void>;
+    }
+
+    /** Silently add tracks to the end of the queue (player-events.js). */
+    function addToQueue(tracks: { uri: string }[]): Promise<void>;
+
     /** Toast notification at the bottom of the window. */
     function showNotification(message: string, isError?: boolean, msTimeout?: number): void;
 

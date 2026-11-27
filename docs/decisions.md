@@ -2,6 +2,16 @@
 
 A short log of the choices that shaped Deep Cut, and why. Newest first.
 
+## D11 — Tracks in a text block, checked by code (no tool calls yet) (2026-11-27)
+
+To make recommendations playable, the model ends its answer with a ` ```tracks ` block
+("Artist — Title" per line) instead of calling a `search_tracks` tool. The code parses it,
+searches each line in Spotify (`Spicetify.CosmosAsync` + Web API search, as
+harbassan/spicetify-apps does) and only keeps strict artist + title matches. Why not tool
+calling now: it costs no extra AI request per answer (important on free daily quotas), works
+the same with every provider, and keeps "the code checks, the AI suggests" literal. Tool
+calling will come with the listening-data tools (M3), when the model needs to _read_ data.
+
 ## D10 — Retry, then fall back to another model (2026-11-27)
 
 Gemini's free tier regularly answers `503 The model is overloaded`. Rather than failing at once,

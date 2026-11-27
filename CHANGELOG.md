@@ -6,6 +6,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-11-27
+
+### Added
+
+- **Recommendations are now connected to Spotify.** The AI writes the tracks it recommends in a
+  small ` ```tracks ` block; Deep Cut searches each one in Spotify's catalogue with the
+  user's own session, shows the ones it finds (cover, album, duration) with ▶ Play and
+  - Queue buttons, plus "Play all" and "Add all to queue", and lists the ones it can't find
+    as "left out". A suggestion is never replaced by a different track.
+- `src/spotify/catalog.ts` (search through `Spicetify.CosmosAsync`, polite limiter: 2 requests
+  at a time, 150 ms apart, one back-off on 429), `src/spotify/matching.ts` (pure, tested
+  artist/title matching), `src/spotify/player.ts` (`Player.playUri`, `addToQueue`).
+
 ## [0.4.1] - 2026-11-27
 
 ### Fixed

@@ -1,4 +1,4 @@
-# Guide utilisateur de Deep Cut (v0.4)
+# Guide utilisateur de Deep Cut (v0.5)
 
 Deep Cut ajoute un assistant IA de découverte musicale dans l'application Spotify pour
 ordinateur. Ce guide explique comment l'installer, le connecter gratuitement et s'en servir,
@@ -131,13 +131,21 @@ ligne). La réponse s'affiche en direct ; le bouton **Stop** l'arrête.
 
 Deep Cut se souvient des 20 derniers messages de la conversation.
 
+**Les titres sont branchés sur Spotify.** Quand Deep Cut te recommande des morceaux, il les
+cherche un par un dans Spotify et les affiche sous sa réponse, avec la pochette, l'album et la
+durée :
+
+- **▶** lance le titre, **+** l'ajoute à ta file d'attente ;
+- **▶ Tout écouter** lance le premier et met les autres dans la file ;
+- **+ Tout ajouter à la file** ajoute toute la liste à la suite de ce que tu écoutes.
+
+Si un titre proposé par l'IA n'existe pas sur Spotify, il est simplement écarté (la liste
+« Introuvables sur Spotify » te le dit) : Deep Cut ne le remplace jamais par un autre morceau.
+
 **Ce qu'il ne sait pas encore faire :**
 
 - **Voir tes écoutes** (tops, historique, titre en cours) : décris-lui tes goûts. _Prévu : M1._
-- **Garantir que chaque titre existe** : l'IA peut parfois se tromper de titre.
-  _Vérification automatique prévue : M3._
-- **Agir dans Spotify** (créer une playlist, remplir la file d'attente) : il te donne une
-  liste que tu cherches toi-même. _Prévu : M4._
+- **Créer une playlist** : pour l'instant, utilise « Tout ajouter à la file ». _Prévu : M4._
 - **Garder la conversation** après un redémarrage de Spotify.
 
 ## 6. C'est vraiment gratuit ?

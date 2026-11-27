@@ -5,15 +5,24 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { ask } from "../agent/chat";
 import { getSystemPrompt } from "../agent/systemPrompt";
+import {
+  type TrackSuggestion,
+  isWritingTrackBlock,
+  parseTrackBlock,
+  stripTrackBlock,
+} from "../agent/trackBlock";
 import type { Connection } from "../auth/connection";
 import { getLanguage, t } from "../i18n";
 import { createProvider } from "../providers";
 import { type ChatMessage, ProviderError } from "../providers/types";
 import { describeError } from "./errors";
 import { FormattedText } from "./FormattedText";
+import { TrackList } from "./TrackList";
 
 interface DisplayedMessage extends ChatMessage {
   note?: string; // "(stopped)", "(answer cut)"...
+  /** Tracks the AI suggested, to look up in Spotify. `text` keeps the raw block for context. */
+  tracks?: TrackSuggestion[];
 }
 
 const SUGGESTIONS = ["chat.suggestion1", "chat.suggestion2", "chat.suggestion3"] as const;
@@ -78,9 +87,15 @@ export function Chat({ connection }: { connection: Connection }) {
         reply.fallbackModel ? t("chat.fallback", { model: reply.fallbackModel }) : "",
         reply.truncated ? t("chat.truncated") : "",
       ].filter(Boolean);
+      const tracks = parseTrackBlock(reply.text);
       setMessages((prev) => [
         ...prev,
-        { role: "assistant", text: reply.text, ...(notes.length ? { note: notes.join(" ") } : {}) },
+        {
+          role: "assistant",
+          text: reply.text,
+          ...(notes.length ? { note: notes.join(" ") } : {}),
+          ...(tracks.length ? { tracks } : {}),
+        },
       ]);
     } catch (e) {
       if (e instanceof ProviderError && e.code === "aborted") {
@@ -123,14 +138,24 @@ export function Chat({ connection }: { connection: Connection }) {
 
         {messages.map((m, i) => (
           <div key={i} className={`dc-msg dc-msg--${m.role}`}>
-            <FormattedText text={m.text} />
+            <FormattedText text={m.role === "assistant" ? stripTrackBlock(m.text) : m.text} />
+            {m.tracks && <TrackList suggestions={m.tracks} />}
             {m.note && <p className="dc-muted dc-small">{m.note}</p>}
           </div>
         ))}
 
         {busy && (
           <div className="dc-msg dc-msg--assistant">
-            {streaming ? <FormattedText text={streaming} /> : <Waiting status={status} />}
+            {streaming ? (
+              <>
+                <FormattedText text={stripTrackBlock(streaming)} />
+                {isWritingTrackBlock(streaming) && (
+                  <p className="dc-muted dc-small dc-pulse">{t("tracks.preparing")}</p>
+                )}
+              </>
+            ) : (
+              <Waiting status={status} />
+            )}
           </div>
         )}
 

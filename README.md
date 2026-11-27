@@ -5,7 +5,7 @@
 > a genre, and get the answer right next to your music.
 
 [![CI](https://github.com/Mat-Est/Deep-Cut/actions/workflows/ci.yml/badge.svg)](https://github.com/Mat-Est/Deep-Cut/actions/workflows/ci.yml)
-![Version](https://img.shields.io/badge/version-0.4-blue)
+![Version](https://img.shields.io/badge/version-0.5-blue)
 ![Status](https://img.shields.io/badge/status-early%20development-orange)
 ![License](https://img.shields.io/badge/license-MIT-blue)
 
@@ -15,7 +15,7 @@ _A **deep cut** is a lesser-known track by an artist. Deep Cut is about personal
 
 🇫🇷 **Guide utilisateur en français : [docs/guide-fr.md](docs/guide-fr.md)**
 
-## What works today (v0.4)
+## What works today (v0.5)
 
 - ✨ **An orb in Spotify's top bar** that opens a side panel, placed between the top bar and the
   player bar.
@@ -24,6 +24,9 @@ _A **deep cut** is a lesser-known track by an artist. Deep Cut is about personal
   stable Flash model. A paid Claude API key is available under "Advanced options".
 - 💬 **Chat about music** with streamed answers, a Stop button, suggestions, "New conversation"
   and clear error messages (invalid key, daily limit reached, offline…).
+- 🎵 **Connected to Spotify**: every track the AI recommends is searched in Spotify's catalogue;
+  the ones found appear with their cover and ▶ Play / + Queue buttons (plus "Play all" and "Add
+  all to queue"), the others are left out, never swapped for another song.
 - 🔁 **Resilient on the free tier**: if Gemini is saturated, Deep Cut retries, then switches to
   another Flash model and tells you which one answered. A **Model** drop-down lets you switch
   model yourself.
@@ -40,16 +43,12 @@ _A **deep cut** is a lesser-known track by an artist. Deep Cut is about personal
 
 ### Not yet (see the [roadmap](ROADMAP.md))
 
-| Coming                                                         | Milestone |
-| -------------------------------------------------------------- | --------- |
-| Reading your listening data (top artists, tracks, genres)      | M1        |
-| Checking every suggested track against Spotify's catalogue     | M3        |
-| Creating playlists and filling the queue (with a confirmation) | M4        |
-| Charts, OpenRouter and local Ollama                            | M2–M5     |
-| One-click install from the Spicetify Marketplace               | M6        |
-
-Until M3, the AI can occasionally suggest a track that doesn't exist: suggestions are not
-verified yet.
+| Coming                                                    | Milestone |
+| --------------------------------------------------------- | --------- |
+| Reading your listening data (top artists, tracks, genres) | M1        |
+| Creating playlists (with a preview and a confirmation)    | M4        |
+| Charts, OpenRouter and local Ollama                       | M2–M5     |
+| One-click install from the Spicetify Marketplace          | M6        |
 
 ## Installation
 
@@ -127,8 +126,9 @@ flowchart TB
 - **No Spotify developer app.** Recent restrictions on Spotify's Web API (recommendations, audio
   features, related artists removed for new apps) make it a poor fit. Deep Cut uses the
   session the desktop app already has, through Spicetify.
-- **Suggestions verified, never invented** (from M3). The AI proposes artists and tracks; the
-  code checks each one against Spotify search and drops anything it can't find.
+- **Suggestions verified, never invented.** The AI proposes tracks in a small structured block;
+  the code checks each one against Spotify search (strict artist + title match) and drops
+  anything it can't find ([D11](docs/decisions.md)).
 - **Adapter pattern for AI providers.** The rest of the code speaks one internal format
   (`src/providers/types.ts`); each provider adapter translates. Adding a provider means adding
   one file.
@@ -192,7 +192,7 @@ erases the key. On Gemini's free tier, Google may use prompts to improve its pro
 - Unofficial: built on Spotify's internal client APIs, so a Spotify update can break it.
 - Desktop only (Spicetify does not run on mobile or web).
 - Free AI models have daily request limits.
-- No access to listening data yet, and suggested tracks are not verified yet (M1, M3).
+- No access to listening data yet (M1).
 - Conversations are not saved when Spotify restarts.
 
 ## Disclaimer
@@ -219,13 +219,13 @@ with Spicetify is not officially supported by Spotify; use at your own risk.
 ordinateur (via Spicetify). Un clic sur l'orbe ✨ ouvre un panneau où tu discutes musique avec
 une IA.
 
-**Aujourd'hui (v0.4)** : connexion gratuite à Gemini (clé Google AI Studio, sans carte
+**Aujourd'hui (v0.5)** : connexion gratuite à Gemini (clé Google AI Studio, sans carte
 bancaire) ou à Claude (clé payante, options avancées), et chat en direct pour découvrir des
-artistes, des deep cuts, des genres, ou préparer une liste de titres.
+artistes, des deep cuts, des genres. Les titres recommandés sont vérifiés dans Spotify et se
+lancent ou s'ajoutent à la file d'un clic.
 
-**Bientôt** : lecture de tes statistiques d'écoute (M1), vérification de chaque titre dans le
-catalogue (M3), création de playlists et remplissage de la file d'attente (M4), graphiques,
-installation en un clic depuis le Marketplace (M6).
+**Bientôt** : lecture de tes statistiques d'écoute (M1), création de playlists (M4),
+graphiques, installation en un clic depuis le Marketplace (M6).
 
 👉 **Installation pas à pas, exemples de questions et dépannage : [docs/guide-fr.md](docs/guide-fr.md)**
 
