@@ -21,7 +21,11 @@ const asString = (v: unknown): string | undefined => (typeof v === "string" ? v 
 const asArray = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
 
 function artistNames(track: Json): string[] {
-  const raw = track["artists"];
+  // Track pages use firstArtist/otherArtists instead of artists.
+  const split = ["firstArtist", "otherArtists"].flatMap((k) =>
+    isObject(track[k]) ? asArray((track[k] as Json)["items"]) : [],
+  );
+  const raw = split.length ? split : track["artists"];
   // GraphQL: { items: [{ profile: { name } }] } — Web API: [{ name }]
   const list = Array.isArray(raw) ? raw : isObject(raw) ? asArray(raw["items"]) : [];
   return list

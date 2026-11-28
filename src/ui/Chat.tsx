@@ -9,6 +9,7 @@ import { getSystemPrompt } from "../agent/systemPrompt";
 import {
   type TrackSuggestion,
   isWritingTrackBlock,
+  parsePlaylistName,
   parseTrackBlock,
   stripTrackBlock,
 } from "../agent/trackBlock";
@@ -19,11 +20,14 @@ import { type ChatMessage, ProviderError } from "../providers/types";
 import { describeError } from "./errors";
 import { FormattedText } from "./FormattedText";
 import { TrackList } from "./TrackList";
+import { chatRequests } from "./chatRequests";
 
 interface DisplayedMessage extends ChatMessage {
   note?: string; // "(stopped)", "(answer cut)"...
   /** Tracks the AI suggested, to look up in Spotify. `text` keeps the raw block for context. */
   tracks?: TrackSuggestion[];
+  /** Playlist name: suggested by the AI, else built from the question. */
+  playlistName?: string;
 }
 
 const SUGGESTIONS = ["chat.suggestion1", "chat.suggestion2", "chat.suggestion3"] as const;
@@ -53,10 +57,12 @@ export function Chat({ connections }: { connections: readonly Connection[] }) {
   }, [messages, streaming]);
 
   const busy = streaming !== null;
+  const busyRef = useRef(false);
 
   const send = async (question: string) => {
     const text = question.trim();
-    if (!text || busy) return;
+    if (!text || busyRef.current) return;
+    busyRef.current = true;
 
     const history = messages.map(({ role, text: body }) => ({ role, text: body }));
     setMessages((prev) => [...prev, { role: "user", text }]);
@@ -91,13 +97,14 @@ export function Chat({ connections }: { connections: readonly Connection[] }) {
         reply.truncated ? t("chat.truncated") : "",
       ].filter(Boolean);
       const tracks = parseTrackBlock(reply.text);
+      const playlistName = parsePlaylistName(reply.text) ?? defaultPlaylistName(text);
       setMessages((prev) => [
         ...prev,
         {
           role: "assistant",
           text: reply.text,
           ...(notes.length ? { note: notes.join(" ") } : {}),
-          ...(tracks.length ? { tracks } : {}),
+          ...(tracks.length ? { tracks, playlistName } : {}),
         },
       ]);
     } catch (e) {
@@ -112,10 +119,29 @@ export function Chat({ connections }: { connections: readonly Connection[] }) {
       }
     } finally {
       if (abortRef.current === controller) abortRef.current = null;
+      busyRef.current = false;
       setStreaming(null);
       setStatus(null);
+      // A right-click question may have arrived meanwhile.
+      window.setTimeout(sendPending, 0);
     }
   };
+
+  // Questions from the right-click menu ("More like this"): send them as soon
+  // as the chat is free. The ref always points to the latest `send`.
+  const sendRef = useRef(send);
+  useEffect(() => {
+    sendRef.current = send;
+  });
+  function sendPending() {
+    if (busyRef.current) return;
+    const question = chatRequests.take();
+    if (question) void sendRef.current(question);
+  }
+  useEffect(() => {
+    sendPending();
+    return chatRequests.subscribe(sendPending);
+  }, []);
 
   const onKeyDown = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
     // Enter sends; Shift+Enter inserts a new line.
@@ -142,7 +168,9 @@ export function Chat({ connections }: { connections: readonly Connection[] }) {
         {messages.map((m, i) => (
           <div key={i} className={`dc-msg dc-msg--${m.role}`}>
             <FormattedText text={m.role === "assistant" ? stripTrackBlock(m.text) : m.text} />
-            {m.tracks && <TrackList suggestions={m.tracks} />}
+            {m.tracks && (
+              <TrackList suggestions={m.tracks} playlistName={m.playlistName ?? "Deep Cut"} />
+            )}
             {m.note && <p className="dc-muted dc-small">{m.note}</p>}
           </div>
         ))}
@@ -215,4 +243,10 @@ function Waiting({ status }: { status: string | null }) {
       {seconds >= 20 && <p className="dc-muted dc-small">{t("chat.slow")}</p>}
     </div>
   );
+}
+
+/** "Deep Cut · <question>" when the AI didn't suggest a name. */
+function defaultPlaylistName(question: string): string {
+  const short = question.replace(/\s+/g, " ").trim();
+  return `Deep Cut · ${short.length > 50 ? `${short.slice(0, 47)}…` : short}`;
 }

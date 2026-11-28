@@ -100,6 +100,22 @@ declare global {
       function addEventListener(type: "songchange" | "onplaypause", callback: () => void): void;
     }
 
+    /**
+     * Right-click menu items (spicetify/cli menus.js): `onClick(uris)` and
+     * `shouldAdd(uris)` receive the URIs of what was right-clicked.
+     */
+    namespace ContextMenu {
+      class Item {
+        constructor(
+          name: string,
+          onClick: (uris: string[]) => void,
+          shouldAdd?: (uris: string[]) => boolean,
+          icon?: string,
+        );
+        register(): void;
+      }
+    }
+
     /** Silently add tracks to the end of the queue (player-events.js). */
     function addToQueue(tracks: { uri: string }[]): Promise<void>;
 

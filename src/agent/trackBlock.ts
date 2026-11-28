@@ -18,6 +18,19 @@ export interface TrackSuggestion {
 export const MAX_SUGGESTIONS = 30;
 
 const BLOCK = /```tracks[^\n]*\n([\s\S]*?)(?:```|$)/g;
+/** Optional first line of the block: "playlist: Name suggested by the AI". */
+const PLAYLIST_LINE = /^\s*playlist\s*:\s*(.+)$/im;
+
+/** The playlist name the AI suggested in its tracks block, if any. */
+export function parsePlaylistName(text: string): string | null {
+  for (const match of text.matchAll(BLOCK)) {
+    const name = PLAYLIST_LINE.exec(match[1] ?? "")?.[1]
+      ?.trim()
+      .replace(/^["«“]\s*|\s*["»”]$/g, "");
+    if (name) return name.slice(0, 100);
+  }
+  return null;
+}
 
 /** All suggestions found in tracks blocks, de-duplicated, at most 30. */
 export function parseTrackBlock(text: string): TrackSuggestion[] {
@@ -25,6 +38,7 @@ export function parseTrackBlock(text: string): TrackSuggestion[] {
   const out: TrackSuggestion[] = [];
   for (const match of text.matchAll(BLOCK)) {
     for (const raw of (match[1] ?? "").split("\n")) {
+      if (PLAYLIST_LINE.test(raw)) continue; // the playlist name, not a track
       const suggestion = parseLine(raw);
       if (!suggestion) continue;
       const key = `${suggestion.artist}|${suggestion.title}`.toLowerCase();

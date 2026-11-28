@@ -118,5 +118,18 @@
   "look.anim.music": "Reacts to music (moves only while playing)",
   "look.anim.pulse": "Always animated",
   "look.anim.none": "Still",
-  "look.reset": "Back to the original orb"
+  "look.reset": "Back to the original orb",
+  "playlist.button": "Create a playlist",
+  "playlist.name": "Playlist name",
+  "playlist.create": "Create the playlist ({count} tracks)",
+  "playlist.creating": "Creating…",
+  "playlist.cancel": "Cancel",
+  "playlist.created": "Playlist \"{name}\" created with {count} tracks, at the top of your library.",
+  "playlist.open": "Open the playlist",
+  "playlist.close": "Close",
+  "playlist.error": "Spotify couldn't create the playlist. Try again in a moment.",
+  "menu.moreLikeThis": "Deep Cut: more like this",
+  "menu.prompt.track": "More like \"{title}\" by {artist}: 12 tracks in the same spirit, mostly from artists I don't know yet.",
+  "menu.prompt.artist": "Help me discover artists like {artist} that I don't know yet, with 2 tracks each.",
+  "menu.unknown": "Deep Cut couldn't read this track. Ask your question in the chat."
 }

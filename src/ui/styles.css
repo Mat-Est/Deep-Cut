@@ -408,6 +408,23 @@
   height: 28px;
 }
 
+.dc-playlist {
+  margin: 6px 0;
+  background: var(--dc-bg);
+}
+
+.dc-playlist__list {
+  max-height: 180px;
+  margin: 6px 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.dc-tracks__header .dc-row {
+  flex-wrap: wrap;
+}
+
 .dc-chat__input {
   display: flex;
   gap: 8px;

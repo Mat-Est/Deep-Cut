@@ -118,5 +118,18 @@
   "look.anim.music": "Réagit à la musique (bouge seulement quand ça joue)",
   "look.anim.pulse": "Toujours animée",
   "look.anim.none": "Fixe",
-  "look.reset": "Revenir à l'orbe d'origine"
+  "look.reset": "Revenir à l'orbe d'origine",
+  "playlist.button": "Créer une playlist",
+  "playlist.name": "Nom de la playlist",
+  "playlist.create": "Créer la playlist ({count} titres)",
+  "playlist.creating": "Création…",
+  "playlist.cancel": "Annuler",
+  "playlist.created": "Playlist « {name} » créée avec {count} titres, en haut de ta bibliothèque.",
+  "playlist.open": "Ouvrir la playlist",
+  "playlist.close": "Fermer",
+  "playlist.error": "Spotify n'a pas pu créer la playlist. Réessaie dans un instant.",
+  "menu.moreLikeThis": "Deep Cut : plus comme ça",
+  "menu.prompt.track": "Plus comme « {title} » de {artist} : 12 titres dans le même esprit, surtout d'artistes que je ne connais pas encore.",
+  "menu.prompt.artist": "Fais-moi découvrir des artistes comme {artist} que je ne connais pas encore, avec 2 titres chacun.",
+  "menu.unknown": "Deep Cut n'a pas réussi à lire ce titre. Pose ta question dans le chat."
 }

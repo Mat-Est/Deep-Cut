@@ -9,6 +9,7 @@ import { t } from "../i18n";
 import { type FoundTrack, findTrack } from "../spotify/catalog";
 import { playTrack, queueTracks } from "../spotify/player";
 import { notify } from "../spotify/spicetify";
+import { PlaylistPreview } from "./PlaylistPreview";
 
 type Lookup =
   | { state: "loading" }
@@ -46,8 +47,16 @@ function lookUp(suggestions: readonly TrackSuggestion[]): Promise<Lookup> {
 const formatDuration = (ms?: number) =>
   ms ? `${Math.floor(ms / 60000)}:${String(Math.floor((ms % 60000) / 1000)).padStart(2, "0")}` : "";
 
-export function TrackList({ suggestions }: { suggestions: readonly TrackSuggestion[] }) {
+export function TrackList({
+  suggestions,
+  playlistName,
+}: {
+  suggestions: readonly TrackSuggestion[];
+  /** Name suggested by the AI ("playlist: …" line), or a default. */
+  playlistName: string;
+}) {
   const [lookup, setLookup] = useState<Lookup>({ state: "loading" });
+  const [preview, setPreview] = useState(false);
 
   useEffect(() => {
     let alive = true;
@@ -108,8 +117,23 @@ export function TrackList({ suggestions }: { suggestions: readonly TrackSuggesti
             >
               {t("tracks.queueAll")}
             </button>
+            <button
+              type="button"
+              className="dc-button dc-button--ghost dc-small"
+              onClick={() => setPreview((v) => !v)}
+            >
+              💾 {t("playlist.button")}
+            </button>
           </div>
         </div>
+      )}
+
+      {preview && found.length > 0 && (
+        <PlaylistPreview
+          tracks={found}
+          suggestedName={playlistName}
+          onClose={() => setPreview(false)}
+        />
       )}
 
       <ul className="dc-tracks__list">

@@ -15,7 +15,9 @@ import { startJournal } from "./journal";
 import { appearanceStore, loadAppearance } from "./settings/appearance";
 import { onPlayerChange, getPlayerSnapshot } from "./spotify/nowPlaying";
 import { iconSvg } from "./ui/orbIcons";
-import { addTopbarButton, storage } from "./spotify/spicetify";
+import { addContextMenuItem, describeUri } from "./spotify/metadata";
+import { chatRequests } from "./ui/chatRequests";
+import { addTopbarButton, notify, storage } from "./spotify/spicetify";
 import { readDrawerInsets } from "./spotify/layout";
 import { createReactRoot } from "./spotify/react";
 import { App } from "./ui/App";
@@ -68,6 +70,19 @@ function main(): void {
   };
   applyAppearance();
   appearanceStore.subscribe(applyAppearance);
+
+  // Right-click on a track or artist → "Deep Cut: more like this".
+  addContextMenuItem(t("menu.moreLikeThis"), (uri) => {
+    drawer.open();
+    void describeUri(uri).then((item) => {
+      if (!item) return notify(t("menu.unknown"), true);
+      chatRequests.push(
+        item.type === "track"
+          ? t("menu.prompt.track", { title: item.title, artist: item.artist })
+          : t("menu.prompt.artist", { artist: item.artist }),
+      );
+    });
+  });
 
   // "Reacts to music" mode: animate only while something is playing.
   const followPlayback = () =>

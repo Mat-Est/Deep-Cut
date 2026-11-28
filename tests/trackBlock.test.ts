@@ -53,3 +53,18 @@ describe("track block", () => {
     expect(parseTrackBlock(many)).toHaveLength(30);
   });
 });
+
+describe("playlist name", () => {
+  const answer =
+    "Voici :\n\n```tracks\nplaylist: Nuits industrielles\nNine Inch Nails — Hurt\nMinistry — Jesus Built My Hotrod\n```";
+
+  it("reads the name the AI suggested and doesn't treat it as a track", async () => {
+    const { parsePlaylistName, parseTrackBlock } = await import("../src/agent/trackBlock");
+    expect(parsePlaylistName(answer)).toBe("Nuits industrielles");
+    expect(parseTrackBlock(answer)).toEqual([
+      { artist: "Nine Inch Nails", title: "Hurt" },
+      { artist: "Ministry", title: "Jesus Built My Hotrod" },
+    ]);
+    expect(parsePlaylistName("```tracks\nA — B\n```")).toBeNull();
+  });
+});

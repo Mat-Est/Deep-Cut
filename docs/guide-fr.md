@@ -1,4 +1,4 @@
-# Guide utilisateur de Deep Cut (v0.8)
+# Guide utilisateur de Deep Cut (v0.9)
 
 Deep Cut ajoute un assistant IA de découverte musicale dans l'application Spotify pour
 ordinateur. Ce guide explique comment l'installer, le connecter gratuitement et s'en servir,
@@ -176,8 +176,26 @@ le nombre d'artistes connus. Le journal commence vide et s'enrichit à mesure qu
 
 **Ce qu'il ne sait pas encore faire :**
 
-- **Créer une playlist** : pour l'instant, utilise « Tout ajouter à la file ». _Prévu : M4._
+- _(plus rien d'important : les playlists sont arrivées, voir ci-dessous !)_
 - **Garder la conversation** après un redémarrage de Spotify.
+
+### Créer une playlist 💾
+
+Sous chaque liste de titres, **💾 Créer une playlist** ouvre un aperçu :
+
+- le **nom** est proposé par l'IA (tu peux le changer) ;
+- **décoche** les titres que tu ne veux pas ;
+- **Créer la playlist** : elle apparaît en haut de ta bibliothèque, et **Ouvrir la playlist**
+  t'y emmène. Rien n'est créé sans ton clic.
+
+Exemples : « Une playlist de 25 titres pour courir, énergie croissante », « Une playlist
+rock indé des années 2000 que je ne connais pas ».
+
+### Clic droit : « Deep Cut : plus comme ça »
+
+Fais un **clic droit** sur un titre ou un artiste n'importe où dans Spotify, puis choisis
+**Deep Cut : plus comme ça**. Le panneau s'ouvre et Deep Cut te propose des morceaux dans le
+même esprit (ou des artistes proches), surtout d'artistes que tu ne connais pas encore.
 
 ### Personnaliser l'orbe 🎨
 

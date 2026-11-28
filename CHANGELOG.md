@@ -6,6 +6,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-11-28
+
+### Added — M4, playlists
+
+- **Create a playlist** from any track list: 💾 button → preview with an editable name (the AI
+  suggests one with a `playlist:` line in its tracks block), checkboxes to drop tracks,
+  Create / Cancel; then "Open the playlist". Uses Spotify's internal `RootlistAPI.createPlaylist`
+  - `PlaylistAPI.add`, as harbassan's Statistics app — no Web API. Nothing is created without
+    a click.
+- **Right-click → "Deep Cut: more like this"** on a track or an artist opens the drawer and asks
+  for similar tracks (or similar artists) the user doesn't know yet. Names come from the player,
+  the journal, GraphQL `queryArtistOverview` / `getTrack`, then the Web API as a last resort.
+- The AI now varies artists (2 tracks per artist max unless asked) and can list up to 30 tracks.
+
 ## [0.8.0] - 2026-11-27
 
 ### Added
