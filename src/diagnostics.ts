@@ -7,24 +7,17 @@ import { loadConnections } from "./auth/connection";
 import { getPlays, journalBackend } from "./journal";
 import { appearanceStore } from "./settings/appearance";
 import { workingSearchRoute } from "./spotify/catalog";
+import { spotifyEnvironment } from "./spotify/environment";
 import { getLibraryArtists } from "./spotify/library";
 import { getPlayerSnapshot } from "./spotify/nowPlaying";
 import { storage } from "./spotify/spicetify";
 
-const KNOWN_SEARCHES = ["searchModalResults", "searchSuggestions", "searchTracks", "searchDesktop"];
-
 export async function diagnose(): Promise<Record<string, unknown>> {
-  const platform = (Spicetify.Platform ?? {}) as Record<string, unknown>;
-  const defs = Spicetify.GraphQL?.Definitions ?? {};
   const plays = await getPlays();
   const report = {
     deepCut: __DEEP_CUT_VERSION__,
-    spotify: platform["version"] ?? "?",
-    graphqlRequest: typeof Spicetify.GraphQL?.Request,
-    cosmosAsync: typeof Spicetify.CosmosAsync?.get,
-    searchQueriesAvailable: KNOWN_SEARCHES.filter((name) => name in defs),
+    ...spotifyEnvironment(),
     searchRouteInUse: workingSearchRoute() ?? "none yet (ask for tracks first)",
-    playlistApis: ["RootlistAPI", "PlaylistAPI", "LibraryAPI"].filter((k) => k in platform),
     journal: {
       storage: journalBackend(),
       plays: plays.length,
