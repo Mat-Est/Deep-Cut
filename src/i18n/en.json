@@ -26,7 +26,7 @@
   "chat.stop": "Stop",
   "chat.thinking": "Deep Cut is thinking…",
   "chat.empty": "Tell me what you like to listen to, or ask me for discoveries.",
-  "chat.suggestion1": "What are Marilyn Manson's best lesser-known tracks?",
+  "chat.suggestion1": "Show me my top artists of the month as a chart",
   "chat.suggestion2": "Help me discover 10 artists I don't know yet",
   "chat.suggestion3": "What am I listening to the most right now?",
   "chat.truncated": "(answer cut: too long)",
@@ -131,5 +131,11 @@
   "menu.moreLikeThis": "Deep Cut: more like this",
   "menu.prompt.track": "More like \"{title}\" by {artist}: 12 tracks in the same spirit, mostly from artists I don't know yet.",
   "menu.prompt.artist": "Help me discover artists like {artist} that I don't know yet, with 2 tracks each.",
-  "menu.unknown": "Deep Cut couldn't read this track. Ask your question in the chat."
+  "menu.unknown": "Deep Cut couldn't read this track. Ask your question in the chat.",
+  "chart.topArtists30": "Top artists · 30 days (plays)",
+  "chart.topArtistsAll": "Top artists · all time (plays)",
+  "chart.topTracks30": "Top tracks · 30 days (plays)",
+  "chart.listening14d": "Listening minutes per day · 14 days",
+  "chart.hours30": "Plays per hour of the day · 30 days",
+  "chart.plays": "plays"
 }

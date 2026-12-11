@@ -5,7 +5,7 @@
 > a genre, and get the answer right next to your music.
 
 [![CI](https://github.com/Mat-Est/Deep-Cut/actions/workflows/ci.yml/badge.svg)](https://github.com/Mat-Est/Deep-Cut/actions/workflows/ci.yml)
-![Version](https://img.shields.io/badge/version-0.9-blue)
+![Version](https://img.shields.io/badge/version-0.10-blue)
 ![Status](https://img.shields.io/badge/status-early%20development-orange)
 ![License](https://img.shields.io/badge/license-MIT-blue)
 
@@ -15,7 +15,7 @@ _A **deep cut** is a lesser-known track by an artist. Deep Cut is about personal
 
 🇫🇷 **Guide utilisateur en français : [docs/guide-fr.md](docs/guide-fr.md)**
 
-## What works today (v0.9)
+## What works today (v0.10)
 
 - ✨ **An orb in Spotify's top bar** that opens a side panel, placed between the top bar and the
   player bar.
@@ -34,6 +34,8 @@ _A **deep cut** is a lesser-known track by an artist. Deep Cut is about personal
 - 🔁 **Resilient on free tiers**: a saturated or silent model is skipped at once for another
   one (or for the backup AI), with a note saying who answered. A **Model** drop-down lets you
   switch model yourself.
+- 📈 **Charts**: ask "show me my top artists of the month as a chart" — the AI picks the chart,
+  the code draws it from your real data (top artists/tracks, minutes per day, hours).
 - 💾 **Playlists in one click**: any list can become a playlist after a preview (editable name
   suggested by the AI, tracks you can untick). Right-click a track or an artist →
   **"Deep Cut: more like this"**.
@@ -244,7 +246,7 @@ with Spicetify is not officially supported by Spotify; use at your own risk.
 ordinateur (via Spicetify). Un clic sur l'orbe ✨ ouvre un panneau où tu discutes musique avec
 une IA.
 
-**Aujourd'hui (v0.9)** : connexion gratuite à Gemini (clé Google AI Studio, sans carte
+**Aujourd'hui (v0.10)** : connexion gratuite à Gemini (clé Google AI Studio, sans carte
 bancaire), avec Groq en secours gratuit et ultra-rapide, ou à Claude (clé payante, options
 avancées). Deep Cut tient un journal de tes écoutes, calcule tes stats, connaît ta bibliothèque
 et s'en sert pour te faire découvrir des artistes que tu ne connais pas encore. Les titres

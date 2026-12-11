@@ -425,6 +425,46 @@
   flex-wrap: wrap;
 }
 
+.dc-chart {
+  margin: 8px 0;
+}
+
+.dc-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 38%) 1fr auto;
+  gap: 6px;
+  align-items: center;
+  margin: 2px 0;
+}
+
+.dc-bar__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dc-bar__track {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--dc-border);
+}
+
+.dc-bar__fill {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--dc-accent);
+}
+
+.dc-col {
+  fill: var(--dc-accent);
+}
+
+.dc-col__label {
+  fill: var(--dc-subtext);
+  font-size: 8px;
+}
+
 .dc-chat__input {
   display: flex;
   gap: 8px;

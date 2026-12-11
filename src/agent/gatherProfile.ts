@@ -1,7 +1,7 @@
 /** Collect everything the profile needs (journal, library, Spotify tops, player). */
 import { getPlays } from "../journal";
 import type { Language } from "../i18n";
-import { knownArtists, summarize } from "../stats/summary";
+import { dailyMinutes, knownArtists, playsByHour, summarize } from "../stats/summary";
 import { getLibraryArtists } from "../spotify/library";
 import { getPlayerSnapshot } from "../spotify/nowPlaying";
 import { getSpotifyTops } from "../spotify/webTop";
@@ -20,6 +20,8 @@ export async function gatherProfile(now = Date.now()): Promise<ProfileData> {
     spotifyTops,
     nowPlaying: getPlayerSnapshot().track,
     knownArtists: knownArtists(plays, [...(spotifyTops?.artists ?? []), ...library]),
+    daily: dailyMinutes(plays, now, 14),
+    hours: playsByHour(plays, now, 30),
   };
 }
 

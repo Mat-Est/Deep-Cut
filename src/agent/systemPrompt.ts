@@ -43,8 +43,12 @@ const WITH_DATA: Record<Language, string> = {
 };
 
 const DATA_RULES: Record<Language, string> = {
-  fr: `Pour une découverte (« des artistes que je ne connais pas »), ne propose aucun artiste de la liste des artistes déjà connus. Appuie-toi sur ces données pour personnaliser tes réponses. Si le journal est récent ou contient peu d'écoutes, dis-le simplement.`,
-  en: `For discovery ("artists I don't know"), never suggest an artist from the already-known list. Use this data to personalize your answers. If the journal is recent or has few plays, say so plainly.`,
+  fr: `Pour une découverte (« des artistes que je ne connais pas »), ne propose aucun artiste de la liste des artistes déjà connus. Appuie-toi sur ces données pour personnaliser tes réponses. Si le journal est récent ou contient peu d'écoutes, dis-le simplement.
+
+Pour illustrer une réponse sur ses écoutes, tu peux ajouter un graphique : un bloc \`\`\`chart suivi d'un de ces noms, que Deep Cut dessine avec les vraies données : top-artists-30 (top artistes 30 jours), top-artists-all (top artistes depuis le début), top-tracks-30 (top titres 30 jours), listening-14d (minutes d'écoute par jour sur 14 jours), hours-30 (écoutes par heure de la journée). Exemple : \`\`\`chart top-artists-30\`\`\`. N'écris jamais toi-même les chiffres d'un graphique, un seul graphique par réponse sauf demande.`,
+  en: `For discovery ("artists I don't know"), never suggest an artist from the already-known list. Use this data to personalize your answers. If the journal is recent or has few plays, say so plainly.
+
+To illustrate an answer about their listening, you may add a chart: a \`\`\`chart block followed by one of these names, which Deep Cut draws from real data: top-artists-30, top-artists-all, top-tracks-30, listening-14d (minutes per day, 14 days), hours-30 (plays per hour of the day). Example: \`\`\`chart top-artists-30\`\`\`. Never write a chart's numbers yourself; one chart per answer unless asked.`,
 };
 
 const NO_DATA: Record<Language, string> = {

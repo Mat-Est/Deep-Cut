@@ -21,6 +21,8 @@ const base = {
   spotifyTops: null,
   nowPlaying: { uri: "spotify:track:2", title: "Roads", artists: ["Portishead"], album: "Dummy" },
   knownArtists: ["Slowdive", "Portishead"],
+  daily: [],
+  hours: [],
 };
 
 describe("listening profile", () => {

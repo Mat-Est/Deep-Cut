@@ -7,6 +7,7 @@ import { gatherProfile } from "../agent/gatherProfile";
 import type { ProfileData } from "../agent/profile";
 import { getLanguage, t } from "../i18n";
 import { clearJournal, onJournalChange } from "../journal";
+import { ChartFromData } from "./Charts";
 
 export function StatsPanel({ onBack }: { onBack: () => void }) {
   const [data, setData] = useState<ProfileData | null>(null);
@@ -66,10 +67,9 @@ export function StatsPanel({ onBack }: { onBack: () => void }) {
                 discovered: Math.round(month.newArtistsShare * 100),
               })}
             </p>
-            <Ranking
-              title={t("stats.topArtists30")}
-              rows={month.topArtists.map((a) => [a.name, a.plays])}
-            />
+            <ChartFromData id="top-artists-30" data={data} />
+            <ChartFromData id="listening-14d" data={data} />
+            <ChartFromData id="hours-30" data={data} />
             <Ranking
               title={t("stats.topTracks30")}
               rows={month.topTracks.map((tr) => [`${tr.artist} — ${tr.title}`, tr.plays])}

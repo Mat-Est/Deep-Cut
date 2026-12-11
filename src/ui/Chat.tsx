@@ -4,6 +4,7 @@
  */
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { ask } from "../agent/chat";
+import { type ChartId, parseCharts, stripCharts } from "../agent/chartBlock";
 import { gatherProfileText } from "../agent/gatherProfile";
 import { getSystemPrompt } from "../agent/systemPrompt";
 import {
@@ -20,6 +21,7 @@ import { type ChatMessage, ProviderError } from "../providers/types";
 import { describeError } from "./errors";
 import { FormattedText } from "./FormattedText";
 import { TrackList } from "./TrackList";
+import { ChartView } from "./Charts";
 import { chatRequests } from "./chatRequests";
 
 interface DisplayedMessage extends ChatMessage {
@@ -28,6 +30,8 @@ interface DisplayedMessage extends ChatMessage {
   tracks?: TrackSuggestion[];
   /** Playlist name: suggested by the AI, else built from the question. */
   playlistName?: string;
+  /** Charts the AI asked for (drawn by code from real data). */
+  charts?: ChartId[];
 }
 
 const SUGGESTIONS = ["chat.suggestion1", "chat.suggestion2", "chat.suggestion3"] as const;
@@ -97,6 +101,7 @@ export function Chat({ connections }: { connections: readonly Connection[] }) {
         reply.truncated ? t("chat.truncated") : "",
       ].filter(Boolean);
       const tracks = parseTrackBlock(reply.text);
+      const charts = parseCharts(reply.text);
       const playlistName = parsePlaylistName(reply.text) ?? defaultPlaylistName(text);
       setMessages((prev) => [
         ...prev,
@@ -105,6 +110,7 @@ export function Chat({ connections }: { connections: readonly Connection[] }) {
           text: reply.text,
           ...(notes.length ? { note: notes.join(" ") } : {}),
           ...(tracks.length ? { tracks, playlistName } : {}),
+          ...(charts.length ? { charts } : {}),
         },
       ]);
     } catch (e) {
@@ -167,7 +173,12 @@ export function Chat({ connections }: { connections: readonly Connection[] }) {
 
         {messages.map((m, i) => (
           <div key={i} className={`dc-msg dc-msg--${m.role}`}>
-            <FormattedText text={m.role === "assistant" ? stripTrackBlock(m.text) : m.text} />
+            <FormattedText
+              text={m.role === "assistant" ? stripCharts(stripTrackBlock(m.text)) : m.text}
+            />
+            {m.charts?.map((id) => (
+              <ChartView key={id} id={id} />
+            ))}
             {m.tracks && (
               <TrackList suggestions={m.tracks} playlistName={m.playlistName ?? "Deep Cut"} />
             )}
@@ -179,7 +190,7 @@ export function Chat({ connections }: { connections: readonly Connection[] }) {
           <div className="dc-msg dc-msg--assistant">
             {streaming ? (
               <>
-                <FormattedText text={stripTrackBlock(streaming)} />
+                <FormattedText text={stripCharts(stripTrackBlock(streaming))} />
                 {isWritingTrackBlock(streaming) && (
                   <p className="dc-muted dc-small dc-pulse">{t("tracks.preparing")}</p>
                 )}

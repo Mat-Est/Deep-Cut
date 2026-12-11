@@ -6,6 +6,22 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-11
+
+### Added — M5, charts
+
+- **Charts in answers**: the AI only _names_ a chart (` ```chart top-artists-30 ` …) and
+  Deep Cut draws it from real data — the model never supplies a chart's numbers. Available:
+  top artists (30 days / all time), top tracks (30 days), listening minutes per day (14 days),
+  plays per hour of the day (30 days).
+- Hand-made SVG/HTML charts (no chart library), themed, with text alternatives.
+- **📊 screen** now shows bar and column charts.
+- New pure, tested stats: `dailyMinutes`, `playsByHour`.
+
+### Fixed
+
+- Failed Spotify lookups are retried next time instead of being cached.
+
 ## [0.9.0] - 2026-11-28
 
 ### Added — M4, playlists

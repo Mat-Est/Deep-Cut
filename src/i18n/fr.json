@@ -26,7 +26,7 @@
   "chat.stop": "Stop",
   "chat.thinking": "Deep Cut réfléchit…",
   "chat.empty": "Parle-moi de ce que tu aimes écouter, ou demande-moi des découvertes.",
-  "chat.suggestion1": "Quels sont les meilleurs morceaux méconnus de Marilyn Manson ?",
+  "chat.suggestion1": "Montre-moi mes top artistes du mois en graphique",
   "chat.suggestion2": "Fais-moi découvrir 10 artistes que je ne connais pas encore",
   "chat.suggestion3": "Qu'est-ce que j'écoute le plus en ce moment ?",
   "chat.truncated": "(réponse coupée : trop longue)",
@@ -131,5 +131,11 @@
   "menu.moreLikeThis": "Deep Cut : plus comme ça",
   "menu.prompt.track": "Plus comme « {title} » de {artist} : 12 titres dans le même esprit, surtout d'artistes que je ne connais pas encore.",
   "menu.prompt.artist": "Fais-moi découvrir des artistes comme {artist} que je ne connais pas encore, avec 2 titres chacun.",
-  "menu.unknown": "Deep Cut n'a pas réussi à lire ce titre. Pose ta question dans le chat."
+  "menu.unknown": "Deep Cut n'a pas réussi à lire ce titre. Pose ta question dans le chat.",
+  "chart.topArtists30": "Top artistes · 30 jours (écoutes)",
+  "chart.topArtistsAll": "Top artistes · depuis le début (écoutes)",
+  "chart.topTracks30": "Top titres · 30 jours (écoutes)",
+  "chart.listening14d": "Minutes d'écoute par jour · 14 jours",
+  "chart.hours30": "Écoutes par heure de la journée · 30 jours",
+  "chart.plays": "écoutes"
 }

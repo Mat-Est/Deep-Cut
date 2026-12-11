@@ -7,7 +7,7 @@
  */
 import type { Language } from "../i18n";
 import type { TrackInfo } from "../journal/types";
-import type { ListeningSummary } from "../stats/summary";
+import type { DayMinutes, ListeningSummary } from "../stats/summary";
 import type { SpotifyTops } from "../spotify/webTop";
 
 export interface ProfileData {
@@ -17,6 +17,10 @@ export interface ProfileData {
   spotifyTops: SpotifyTops | null;
   nowPlaying: TrackInfo | null;
   knownArtists: string[];
+  /** Minutes per day, last 14 days (charts). */
+  daily: DayMinutes[];
+  /** Plays per hour of the day, last 30 days (charts). */
+  hours: number[];
 }
 
 const MAX_KNOWN = 200;

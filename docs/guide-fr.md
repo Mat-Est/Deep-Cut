@@ -1,4 +1,4 @@
-# Guide utilisateur de Deep Cut (v0.9)
+# Guide utilisateur de Deep Cut (v0.10)
 
 Deep Cut ajoute un assistant IA de découverte musicale dans l'application Spotify pour
 ordinateur. Ce guide explique comment l'installer, le connecter gratuitement et s'en servir,
@@ -178,6 +178,13 @@ le nombre d'artistes connus. Le journal commence vide et s'enrichit à mesure qu
 
 - _(plus rien d'important : les playlists sont arrivées, voir ci-dessous !)_
 - **Garder la conversation** après un redémarrage de Spotify.
+
+### Graphiques 📈
+
+Demande par exemple « Montre-moi mes top artistes du mois en graphique », « À quelles heures
+j'écoute le plus ? » ou « Combien j'ai écouté ces deux dernières semaines ? ». L'IA choisit le
+graphique, et **c'est Deep Cut qui le dessine avec tes vraies données** : l'IA ne fournit
+jamais les chiffres. L'écran **📊** montre aussi ces graphiques.
 
 ### Créer une playlist 💾
 

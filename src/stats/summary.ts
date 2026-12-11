@@ -124,3 +124,37 @@ export function knownArtists(plays: readonly Play[], libraryArtists: readonly st
   }
   return [...names.values()];
 }
+
+export interface DayMinutes {
+  /** Local date, YYYY-MM-DD. */
+  day: string;
+  minutes: number;
+}
+
+const localDay = (t: number) => {
+  const d = new Date(t);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
+
+/** Listening minutes for each of the last `days` days (oldest first, empty days included). */
+export function dailyMinutes(plays: readonly Play[], now: number, days = 14): DayMinutes[] {
+  const out: DayMinutes[] = [];
+  for (let i = days - 1; i >= 0; i--) out.push({ day: localDay(now - i * DAY_MS), minutes: 0 });
+  const index = new Map(out.map((d, i) => [d.day, i]));
+  for (const p of plays) {
+    const i = index.get(localDay(p.playedAt));
+    if (i !== undefined && out[i]) out[i].minutes += p.listenedMs / 60000;
+  }
+  return out.map((d) => ({ ...d, minutes: Math.round(d.minutes) }));
+}
+
+/** Number of plays per hour of the day (0–23, local time) over the last `days` days. */
+export function playsByHour(plays: readonly Play[], now: number, days = 30): number[] {
+  const hours = Array.from({ length: 24 }, () => 0);
+  for (const p of plays) {
+    if (p.playedAt < now - days * DAY_MS || p.playedAt > now) continue;
+    const h = new Date(p.playedAt).getHours();
+    hours[h] = (hours[h] ?? 0) + 1;
+  }
+  return hours;
+}
