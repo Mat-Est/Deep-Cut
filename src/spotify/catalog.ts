@@ -91,6 +91,9 @@ const GRAPHQL_SEARCHES = [
 const ROUTES: Route[] = [...GRAPHQL_SEARCHES.map(graphqlRoute), webApiRoute];
 let preferred: Route | null = null;
 
+/** For diagnostics: the search route that last worked, if any. */
+export const workingSearchRoute = () => preferred?.name ?? null;
+
 /**
  * Search with the remembered route first. A route that throws is skipped;
  * one that answers with no tracks lets the next route try too (in case its

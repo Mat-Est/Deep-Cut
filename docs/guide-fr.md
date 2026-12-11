@@ -266,7 +266,9 @@ commencent par `[Deep Cut]` :
 spicetify enable-devtools
 ```
 
-puis **Ctrl+Shift+I** dans Spotify, onglet **Console**.
+puis **Ctrl+Shift+I** dans Spotify, onglet **Console**. Tape `DeepCut.diagnose()` puis Entrée :
+Deep Cut affiche un rapport (version de Spotify, recherche utilisée, journal, IA connectées,
+jamais tes clés) à copier pour signaler un problème.
 
 ## 8. Mettre à jour ou désinstaller
 

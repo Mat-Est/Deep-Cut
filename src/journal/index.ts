@@ -9,10 +9,16 @@ import { PlayTracker } from "./tracker";
 import type { Play } from "./types";
 
 let store: JournalStore = memoryStore();
+let backend = "not started";
+/** For diagnostics: where the journal is stored. */
+export const journalBackend = () => backend;
 const listeners = new Set<() => void>();
 
 export function startJournal(): void {
-  store = resilientStore((backend) => trace(`journal stored in ${backend}`));
+  store = resilientStore((name) => {
+    backend = name;
+    trace(`journal stored in ${name}`);
+  });
   const tracker = new PlayTracker((play) => {
     void store
       .add(play)

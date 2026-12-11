@@ -11,6 +11,7 @@
  */
 import React from "react";
 import { setLanguage, t, toLanguage } from "./i18n";
+import { exposeDiagnostics } from "./diagnostics";
 import { startJournal } from "./journal";
 import { appearanceStore, loadAppearance } from "./settings/appearance";
 import { onPlayerChange, getPlayerSnapshot } from "./spotify/nowPlaying";
@@ -42,6 +43,7 @@ function main(): void {
   setLanguage(toLanguage(storage.get(LANGUAGE_KEY)));
 
   injectStyles(styles);
+  exposeDiagnostics(); // DevTools console: DeepCut.diagnose()
 
   // Record listening from now on (local journal, see src/journal/).
   try {
