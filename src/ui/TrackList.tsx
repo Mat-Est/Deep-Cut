@@ -40,6 +40,10 @@ function lookUp(suggestions: readonly TrackSuggestion[]): Promise<Lookup> {
       return { state: "done", found, missing };
     });
     cache.set(key, pending);
+    // Keep successes only: a failed lookup (Spotify unreachable) is retried next time.
+    void pending.then((result) => {
+      if (result.state === "error") cache.delete(key);
+    });
   }
   return pending;
 }
